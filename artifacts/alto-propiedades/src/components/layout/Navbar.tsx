@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Building2, Menu, X } from "lucide-react";
+import { Building2, Menu, Phone } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
@@ -33,11 +33,12 @@ export function Navbar() {
               {item.name}
             </Link>
           ))}
-          <Link href="/propiedades">
-            <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              Ver Catálogo
+          <a href="tel:+525512345678">
+            <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
+              <Phone className="h-4 w-4" />
+              Contáctanos
             </Button>
-          </Link>
+          </a>
         </nav>
 
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -62,9 +63,12 @@ export function Navbar() {
                 </Link>
               ))}
               <div className="mt-4">
-                <Link href="/propiedades" onClick={() => setIsOpen(false)}>
-                  <Button className="w-full">Ver Catálogo</Button>
-                </Link>
+                <a href="tel:+525512345678" onClick={() => setIsOpen(false)}>
+                  <Button className="w-full gap-2">
+                    <Phone className="h-4 w-4" />
+                    Contáctanos
+                  </Button>
+                </a>
               </div>
             </div>
           </SheetContent>

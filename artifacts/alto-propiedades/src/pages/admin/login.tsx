@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useAdminLogin, useAdminMe } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -13,16 +13,21 @@ export default function AdminLogin() {
   const { toast } = useToast();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const hasRedirected = useRef(false);
 
-  const { data: user, isLoading: isCheckingSession } = useAdminMe({
-    query: { retry: false }
+  const { data: user, isLoading: isCheckingSession, isSuccess } = useAdminMe({
+    query: {
+      retry: false,
+      refetchOnWindowFocus: false,
+    }
   });
 
   useEffect(() => {
-    if (user && !isCheckingSession) {
+    if (isSuccess && user && !hasRedirected.current) {
+      hasRedirected.current = true;
       setLocation("/admin/dashboard");
     }
-  }, [user, isCheckingSession, setLocation]);
+  }, [isSuccess, user, setLocation]);
 
   const loginMutation = useAdminLogin({
     mutation: {

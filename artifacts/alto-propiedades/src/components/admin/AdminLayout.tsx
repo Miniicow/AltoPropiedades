@@ -1,6 +1,7 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { useAdminMe, useAdminLogout } from "@workspace/api-client-react";
+import { useAdminMe, useAdminLogout, getAdminMeQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Building2, Home, Users, LogOut, LayoutDashboard } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -9,26 +10,31 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { data: user, isLoading, error } = useAdminMe({
+  const queryClient = useQueryClient();
+  const hasRedirected = useRef(false);
+  const { data: user, isLoading, isError } = useAdminMe({
     query: {
       retry: false,
+      refetchOnWindowFocus: false,
     },
   });
 
   const logout = useAdminLogout({
     mutation: {
       onSuccess: () => {
+        queryClient.removeQueries({ queryKey: getAdminMeQueryKey() });
         toast({ title: "Sesión cerrada correctamente" });
-        setLocation("/admin");
+        window.location.href = import.meta.env.BASE_URL.replace(/\/$/, "") + "/admin";
       },
     },
   });
 
   useEffect(() => {
-    if (!isLoading && (error || !user)) {
+    if (!isLoading && (isError || !user) && !hasRedirected.current) {
+      hasRedirected.current = true;
       setLocation("/admin");
     }
-  }, [user, isLoading, error, setLocation]);
+  }, [user, isLoading, isError, setLocation]);
 
   if (isLoading) {
     return (

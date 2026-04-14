@@ -541,8 +541,9 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       const areaSqm = toOptionalNumber(row.construccion_m2);
       const lotSizeSqm = toOptionalNumber(row.terreno_m2);
 
-      const amenitiesRaw = String(row.amenidades || "").trim();
-      const features = amenitiesRaw ? amenitiesRaw.split(",").map((s: string) => s.trim()).filter(Boolean) : [];
+      const amenitiesVal = row.amenidades ?? row.Amenidades ?? row.AMENIDADES ?? "";
+      const amenitiesRaw = toText(amenitiesVal);
+      const features = amenitiesRaw ? amenitiesRaw.split(/[,;|]+/).map((s: string) => s.trim()).filter(Boolean) : [];
 
       const featuredRaw = String(row.destacada || "").trim().toLowerCase();
       const featured = featuredRaw === "sí" || featuredRaw === "si" || featuredRaw === "yes" || featuredRaw === "1" || featuredRaw === "true";

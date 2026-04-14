@@ -22,7 +22,6 @@ export default function Propiedades() {
   const [page, setPage] = useState(1);
   const limit = 12;
 
-  // Build params object, omitting "all" values
   const queryParams = {
     search: search || undefined,
     propertyType: propertyType !== "all" ? propertyType : undefined,
@@ -37,7 +36,7 @@ export default function Propiedades() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setPage(1); // Reset to first page on new search
+    setPage(1);
   };
 
   const resetFilters = () => {
@@ -51,9 +50,9 @@ export default function Propiedades() {
   const FilterContent = () => (
     <div className="space-y-6">
       <div className="space-y-2">
-        <label className="text-sm font-medium">Tipo de Propiedad</label>
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tipo de Propiedad</label>
         <Select value={propertyType} onValueChange={(val) => { setPropertyType(val as any); setPage(1); }}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue placeholder="Todos los tipos" />
           </SelectTrigger>
           <SelectContent>
@@ -66,9 +65,9 @@ export default function Propiedades() {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">Estado</label>
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estado</label>
         <Select value={state} onValueChange={(val) => { setState(val); setPage(1); }}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue placeholder="Todos los estados" />
           </SelectTrigger>
           <SelectContent>
@@ -81,9 +80,9 @@ export default function Propiedades() {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">Estatus Jurídico</label>
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estatus Jurídico</label>
         <Select value={judicialStatus} onValueChange={(val) => { setJudicialStatus(val as any); setPage(1); }}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue placeholder="Todos los estatus" />
           </SelectTrigger>
           <SelectContent>
@@ -95,7 +94,7 @@ export default function Propiedades() {
         </Select>
       </div>
 
-      <Button variant="outline" className="w-full" onClick={resetFilters}>
+      <Button variant="outline" className="w-full rounded-xl" onClick={resetFilters}>
         <X className="mr-2 h-4 w-4" />
         Limpiar Filtros
       </Button>
@@ -104,44 +103,42 @@ export default function Propiedades() {
 
   return (
     <Layout>
-      <div className="bg-primary/5 py-8 border-b">
+      <div className="bg-accent py-10 border-b border-border/40">
         <div className="container mx-auto px-4 md:px-6">
-          <h1 className="text-3xl font-serif font-bold text-primary">Catálogo de Propiedades</h1>
-          <p className="text-muted-foreground mt-2">Encuentra la oportunidad de inversión ideal para ti.</p>
+          <span className="text-xs uppercase tracking-[0.25em] text-secondary font-semibold">Catálogo</span>
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-2">Propiedades Disponibles</h1>
+          <p className="text-muted-foreground mt-2 font-light">Encuentra la oportunidad de inversión ideal para ti.</p>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 md:px-6 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
+      <div className="container mx-auto px-4 md:px-6 py-10">
+        <div className="flex flex-col lg:flex-row gap-10">
           
-          {/* Desktop Filters Sidebar */}
           <aside className="hidden lg:block w-64 shrink-0 space-y-8">
             <div className="sticky top-24">
-              <h2 className="font-bold text-lg mb-6 flex items-center gap-2">
-                <SlidersHorizontal className="h-5 w-5" />
+              <h2 className="font-semibold text-sm uppercase tracking-wider mb-6 flex items-center gap-2 text-muted-foreground">
+                <SlidersHorizontal className="h-4 w-4" />
                 Filtros
               </h2>
               <FilterContent />
             </div>
           </aside>
 
-          {/* Main Content */}
           <div className="flex-1">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8">
               <form onSubmit={handleSearchSubmit} className="relative w-full sm:max-w-md">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
                   placeholder="Buscar colonia, ciudad, descripción..." 
-                  className="pl-9"
+                  className="pl-11 rounded-xl h-11"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </form>
 
-              {/* Mobile Filters */}
               <Sheet>
                 <SheetTrigger asChild className="lg:hidden w-full sm:w-auto">
-                  <Button variant="outline" className="gap-2">
+                  <Button variant="outline" className="gap-2 rounded-xl">
                     <SlidersHorizontal className="h-4 w-4" />
                     Filtros
                   </Button>
@@ -155,12 +152,11 @@ export default function Propiedades() {
               </Sheet>
             </div>
 
-            {/* Results Grid */}
             {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {Array(6).fill(0).map((_, i) => (
-                  <div key={i} className="flex flex-col gap-2">
-                    <Skeleton className="h-[200px] w-full rounded-xl" />
+                  <div key={i} className="flex flex-col gap-3">
+                    <Skeleton className="h-[200px] w-full rounded-2xl" />
                     <Skeleton className="h-4 w-3/4" />
                     <Skeleton className="h-4 w-1/2" />
                   </div>
@@ -168,7 +164,7 @@ export default function Propiedades() {
               </div>
             ) : data?.properties.length ? (
               <>
-                <div className="mb-4 text-sm text-muted-foreground">
+                <div className="mb-6 text-sm text-muted-foreground font-light">
                   Mostrando {data.properties.length} de {data.total} propiedades
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -177,23 +173,24 @@ export default function Propiedades() {
                   ))}
                 </div>
 
-                {/* Pagination */}
                 {data.totalPages > 1 && (
-                  <div className="flex justify-center items-center gap-2 mt-12">
+                  <div className="flex justify-center items-center gap-3 mt-14">
                     <Button
                       variant="outline"
                       disabled={page === 1}
                       onClick={() => setPage(p => p - 1)}
+                      className="rounded-full"
                     >
                       Anterior
                     </Button>
-                    <span className="text-sm font-medium">
-                      Página {page} de {data.totalPages}
+                    <span className="text-sm font-medium text-muted-foreground px-4">
+                      {page} / {data.totalPages}
                     </span>
                     <Button
                       variant="outline"
                       disabled={page === data.totalPages}
                       onClick={() => setPage(p => p + 1)}
+                      className="rounded-full"
                     >
                       Siguiente
                     </Button>
@@ -201,13 +198,13 @@ export default function Propiedades() {
                 )}
               </>
             ) : (
-              <div className="text-center py-20 px-4 border border-dashed rounded-xl bg-card">
-                <Search className="h-10 w-10 text-muted-foreground mx-auto mb-4 opacity-50" />
-                <h3 className="text-lg font-bold mb-2">No se encontraron propiedades</h3>
-                <p className="text-muted-foreground max-w-md mx-auto mb-6">
-                  Intenta ajustar tus filtros o realizar una búsqueda diferente para encontrar lo que buscas.
+              <div className="text-center py-24 px-4 border border-dashed border-border/40 rounded-2xl bg-card">
+                <Search className="h-10 w-10 text-muted-foreground mx-auto mb-4 opacity-40" />
+                <h3 className="text-lg font-semibold mb-2">No se encontraron propiedades</h3>
+                <p className="text-muted-foreground max-w-md mx-auto mb-6 font-light">
+                  Intenta ajustar tus filtros o realizar una búsqueda diferente.
                 </p>
-                <Button variant="outline" onClick={resetFilters}>
+                <Button variant="outline" onClick={resetFilters} className="rounded-full">
                   Limpiar todos los filtros
                 </Button>
               </div>

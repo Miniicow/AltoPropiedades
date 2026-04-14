@@ -110,7 +110,12 @@ router.get("/admin/me", async (req, res): Promise<void> => {
 });
 
 router.post("/admin/logout", async (req, res): Promise<void> => {
-  req.session.destroy(() => {
+  req.session.destroy((err) => {
+    if (err) {
+      res.status(500).json({ error: "Failed to logout" });
+      return;
+    }
+    res.clearCookie("connect.sid");
     res.json({ success: true });
   });
 });

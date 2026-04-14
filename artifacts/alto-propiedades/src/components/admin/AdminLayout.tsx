@@ -88,7 +88,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             className="w-full justify-start gap-2 mt-2 text-destructive hover:text-destructive hover:bg-destructive/10"
-            onClick={() => logout.mutate({ data: {} })}
+            onClick={() => logout.mutate()}
             disabled={logout.isPending}
           >
             <LogOut className="h-4 w-4" />
@@ -108,7 +108,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               variant="ghost"
               size="icon"
               className="text-destructive"
-              onClick={() => logout.mutate({ data: {} })}
+              onClick={() => logout.mutate()}
             >
               <LogOut className="h-5 w-5" />
             </Button>

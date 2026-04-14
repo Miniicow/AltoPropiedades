@@ -29,11 +29,6 @@ export function Footer() {
                   Catálogo de Propiedades
                 </Link>
               </li>
-              <li>
-                <Link href="/admin" className="text-primary-foreground/70 hover:text-white transition-colors font-light">
-                  Acceso Asesores
-                </Link>
-              </li>
             </ul>
           </div>
 

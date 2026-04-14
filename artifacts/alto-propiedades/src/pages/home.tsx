@@ -39,7 +39,7 @@ export default function Home() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.15] tracking-tight">
               Propiedades hasta <span className="text-secondary">60% menos</span> de su valor comercial
             </h1>
-            <p className="text-base md:text-lg text-primary-foreground/50 max-w-lg font-light leading-relaxed">
+            <p className="text-base md:text-lg text-white/80 max-w-lg font-light leading-relaxed">
               Remates bancarios con seguridad jurídica y asesoría integral.
             </p>
             

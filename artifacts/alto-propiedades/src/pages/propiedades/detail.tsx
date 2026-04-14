@@ -229,16 +229,23 @@ export default function PropertyDetail() {
               </div>
             )}
 
-            {/* Map Placeholder */}
+            {/* Google Maps Embed */}
             <div>
                <h2 className="text-2xl font-bold mb-4">Ubicación</h2>
-               <div className="aspect-[21/9] bg-muted rounded-xl border flex items-center justify-center relative overflow-hidden">
-                 <div className="absolute inset-0 opacity-20 bg-[url('https://maps.wikimedia.org/osm-intl/12/963/1592.png')] bg-cover bg-center mix-blend-luminosity"></div>
-                 <div className="flex flex-col items-center gap-2 relative z-10 p-6 bg-background/80 backdrop-blur-sm rounded-lg shadow-sm border">
-                   <MapPin className="h-8 w-8 text-primary" />
-                   <p className="font-medium text-center">{property.city}, {property.state}</p>
-                   <p className="text-sm text-muted-foreground text-center">Ubicación aproximada</p>
-                 </div>
+               <div className="rounded-xl border overflow-hidden">
+                 <iframe
+                   width="100%"
+                   height="350"
+                   style={{ border: 0 }}
+                   loading="lazy"
+                   referrerPolicy="no-referrer-when-downgrade"
+                   src={`https://maps.google.com/maps?q=${encodeURIComponent(`${property.address}, ${property.city}, ${property.state}, México`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                   allowFullScreen
+                 />
+               </div>
+               <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
+                 <MapPin className="h-4 w-4" />
+                 <span>{property.address}, {property.city}, {property.state}</span>
                </div>
             </div>
 

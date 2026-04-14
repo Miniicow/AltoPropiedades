@@ -1,8 +1,8 @@
-import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { db, adminUsersTable } from "@workspace/db";
+import { ADMIN_USERNAME, ADMIN_PASSWORD, hashPassword } from "@workspace/db/seed-admin";
 
 const rawPort = process.env["PORT"];
 
@@ -19,21 +19,25 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 async function seedAdminUser() {
-  const ADMIN_USERNAME = "admin";
-  const ADMIN_PASSWORD = "admin123";
+  const passwordHash = hashPassword(ADMIN_PASSWORD);
 
-  const [existing] = await db
-    .select()
-    .from(adminUsersTable)
-    .where(eq(adminUsersTable.username, ADMIN_USERNAME));
+  const allAdmins = await db.select().from(adminUsersTable);
 
-  if (!existing) {
-    const passwordHash = crypto.createHash("sha256").update(ADMIN_PASSWORD).digest("hex");
+  if (allAdmins.length === 0) {
     await db.insert(adminUsersTable).values({
       username: ADMIN_USERNAME,
       passwordHash,
     });
-    logger.info("Admin user seeded successfully");
+    logger.info("Admin user created");
+  } else {
+    const first = allAdmins[0];
+    if (first.username !== ADMIN_USERNAME || first.passwordHash !== passwordHash) {
+      await db
+        .update(adminUsersTable)
+        .set({ username: ADMIN_USERNAME, passwordHash })
+        .where(eq(adminUsersTable.id, first.id));
+      logger.info("Admin user updated");
+    }
   }
 }
 

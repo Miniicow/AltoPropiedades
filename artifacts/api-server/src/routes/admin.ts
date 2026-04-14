@@ -470,7 +470,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
 
   let wb: XLSX.WorkBook;
   try {
-    wb = XLSX.read(file.buffer, { type: "buffer" });
+    wb = XLSX.read(file.buffer, { type: "buffer", raw: true, cellDates: false });
   } catch {
     res.status(400).json({ error: "No se pudo leer el archivo. Asegúrate de que sea un archivo .xlsx válido." });
     return;
@@ -482,11 +482,29 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
     return;
   }
 
-  const rows: any[] = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+  const rows: any[] = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "", raw: true });
   if (rows.length === 0) {
     res.status(400).json({ error: "El archivo está vacío. Agrega al menos una fila de datos." });
     return;
   }
+
+  const toText = (val: any): string => {
+    if (val == null) return "";
+    return String(val).trim();
+  };
+
+  const toNumber = (val: any): number => {
+    if (val == null || val === "") return NaN;
+    if (typeof val === "number") return val;
+    const cleaned = String(val).replace(/[$,\s%]/g, "").trim();
+    return Number(cleaned);
+  };
+
+  const toOptionalNumber = (val: any): number | null => {
+    if (val == null || val === "") return null;
+    const n = toNumber(val);
+    return isNaN(n) ? null : n;
+  };
 
   const results: { row: number; status: "ok" | "error"; title?: string; error?: string }[] = [];
   let created = 0;
@@ -496,15 +514,15 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
     const rowNum = i + 2;
 
     try {
-      const title = String(row.titulo || "").trim();
-      const description = String(row.descripcion || "").trim();
-      const propertyType = String(row.tipo_propiedad || "").trim().toLowerCase();
-      const state = String(row.estado || "").trim();
-      const city = String(row.ciudad || "").trim();
-      const address = String(row.direccion || "").trim();
-      const mapsUrl = String(row.enlace_google_maps || "").trim() || null;
-      const price = Number(row.precio);
-      const judicialStatus = String(row.estatus_juridico || "").trim().toLowerCase();
+      const title = toText(row.titulo);
+      const description = toText(row.descripcion);
+      const propertyType = toText(row.tipo_propiedad).toLowerCase();
+      const state = toText(row.estado);
+      const city = toText(row.ciudad);
+      const address = toText(row.direccion);
+      const mapsUrl = toText(row.enlace_google_maps) || null;
+      const price = toNumber(row.precio);
+      const judicialStatus = toText(row.estatus_juridico).toLowerCase();
 
       if (!title) throw new Error("Falta el título");
       if (!description) throw new Error("Falta la descripción");
@@ -515,13 +533,13 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       if (isNaN(price) || price <= 0) throw new Error("El precio debe ser un número mayor a 0");
       if (!VALID_JUDICIAL_STATUSES.includes(judicialStatus)) throw new Error(`Estatus jurídico inválido: "${row.estatus_juridico}". Valores: ${VALID_JUDICIAL_STATUSES.join(", ")}`);
 
-      const originalPrice = row.valor_comercial ? Number(row.valor_comercial) : null;
-      const discount = row.descuento_porcentaje ? Number(row.descuento_porcentaje) : null;
-      const bedrooms = row.recamaras !== "" ? Number(row.recamaras) : null;
-      const bathrooms = row.banos !== "" ? Number(row.banos) : null;
-      const parkingSpaces = row.estacionamientos !== "" ? Number(row.estacionamientos) : null;
-      const areaSqm = row.construccion_m2 !== "" ? Number(row.construccion_m2) : null;
-      const lotSizeSqm = row.terreno_m2 !== "" ? Number(row.terreno_m2) : null;
+      const originalPrice = toOptionalNumber(row.valor_comercial);
+      const discount = toOptionalNumber(row.descuento_porcentaje);
+      const bedrooms = toOptionalNumber(row.recamaras) != null ? Math.round(toOptionalNumber(row.recamaras)!) : null;
+      const bathrooms = toOptionalNumber(row.banos) != null ? Math.round(toOptionalNumber(row.banos)!) : null;
+      const parkingSpaces = toOptionalNumber(row.estacionamientos) != null ? Math.round(toOptionalNumber(row.estacionamientos)!) : null;
+      const areaSqm = toOptionalNumber(row.construccion_m2);
+      const lotSizeSqm = toOptionalNumber(row.terreno_m2);
 
       const amenitiesRaw = String(row.amenidades || "").trim();
       const features = amenitiesRaw ? amenitiesRaw.split(",").map((s: string) => s.trim()).filter(Boolean) : [];

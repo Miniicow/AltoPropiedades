@@ -101,7 +101,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 </span>
               )}
             </div>
-            <span className="text-xs font-medium text-primary/60 uppercase tracking-wider group-hover:text-primary transition-colors duration-300">
+            <span className="text-xs font-semibold px-4 py-2 rounded-full border border-primary/20 text-primary bg-primary/5 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
               Ver más
             </span>
           </div>

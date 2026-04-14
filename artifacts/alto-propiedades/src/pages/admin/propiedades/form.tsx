@@ -48,6 +48,7 @@ export default function AdminPropiedadesForm() {
   
   const [featureInput, setFeatureInput] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState("");
 
   const { data: property, isLoading: isLoadingProperty } = useGetProperty(propertyId, {
     query: { enabled: isEditing }
@@ -131,40 +132,51 @@ export default function AdminPropiedadesForm() {
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
 
     setUploadingImage(true);
-    try {
-      // 1. Request presigned URL
-      const { uploadURL, objectPath } = await requestUploadUrl.mutateAsync({
-        data: {
-          name: file.name,
-          size: file.size,
-          contentType: file.type
-        }
-      });
+    const fileList = Array.from(files);
+    let uploaded = 0;
+    let failed = 0;
 
-      // 2. Upload to GCS directly
-      const response = await fetch(uploadURL, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
+    for (const file of fileList) {
+      setUploadProgress(`${uploaded + failed + 1} de ${fileList.length}`);
+      try {
+        const { uploadURL, objectPath } = await requestUploadUrl.mutateAsync({
+          data: {
+            name: file.name,
+            size: file.size,
+            contentType: file.type
+          }
+        });
 
-      if (!response.ok) throw new Error("Fallo al subir imagen");
+        const response = await fetch(uploadURL, {
+          method: "PUT",
+          headers: { "Content-Type": file.type },
+          body: file,
+        });
 
-      // 3. Add to form state
-      const currentImages = form.getValues("images");
-      form.setValue("images", [...currentImages, objectPath]);
-      
-    } catch (err) {
-      toast({ title: "Error al subir imagen", variant: "destructive" });
-    } finally {
-      setUploadingImage(false);
-      // Reset input
-      if (e.target) e.target.value = '';
+        if (!response.ok) throw new Error("Fallo al subir imagen");
+
+        const currentImages = form.getValues("images");
+        form.setValue("images", [...currentImages, objectPath]);
+        uploaded++;
+      } catch {
+        failed++;
+      }
     }
+
+    if (failed > 0) {
+      toast({ title: `${failed} imagen(es) no se pudieron subir`, variant: "destructive" });
+    }
+    if (uploaded > 0 && fileList.length > 1) {
+      toast({ title: `${uploaded} imagen(es) subidas exitosamente` });
+    }
+
+    setUploadingImage(false);
+    setUploadProgress("");
+    if (e.target) e.target.value = '';
   };
 
   const addFeature = () => {
@@ -389,14 +401,17 @@ export default function AdminPropiedadesForm() {
                 
                 <label className="aspect-square rounded-md border-2 border-dashed flex flex-col items-center justify-center cursor-pointer hover:bg-muted transition-colors text-muted-foreground">
                   {uploadingImage ? (
-                    <Loader2 className="h-6 w-6 animate-spin" />
+                    <div className="flex flex-col items-center gap-1">
+                      <Loader2 className="h-6 w-6 animate-spin" />
+                      {uploadProgress && <span className="text-xs">{uploadProgress}</span>}
+                    </div>
                   ) : (
                     <>
                       <Upload className="h-6 w-6 mb-2" />
-                      <span className="text-xs font-medium">Subir Imagen</span>
+                      <span className="text-xs font-medium text-center px-2">Subir Imágenes</span>
                     </>
                   )}
-                  <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload} disabled={uploadingImage} />
+                  <input type="file" accept="image/*" multiple className="hidden" onChange={handleFileUpload} disabled={uploadingImage} />
                 </label>
               </div>
             </CardContent>

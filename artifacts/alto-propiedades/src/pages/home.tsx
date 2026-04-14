@@ -66,7 +66,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
             <div>
-              <span className="text-xs uppercase tracking-[0.25em] text-secondary font-semibold">Selección Curada</span>
+              <span className="text-xs tracking-[0.25em] text-secondary font-semibold">Selección Curada</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-3">Oportunidades Destacadas</h2>
               <p className="text-muted-foreground max-w-xl mt-3 font-light">
                 Propiedades seleccionadas con mayor margen de rentabilidad y certidumbre jurídica.

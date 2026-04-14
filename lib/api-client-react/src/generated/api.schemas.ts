@@ -59,6 +59,8 @@ export interface Property {
   /** @nullable */
   features?: string[] | null;
   /** @nullable */
+  mapsUrl?: string | null;
+  /** @nullable */
   latitude?: number | null;
   /** @nullable */
   longitude?: number | null;
@@ -144,6 +146,8 @@ export interface CreatePropertyBody {
   images?: string[];
   features?: string[];
   /** @nullable */
+  mapsUrl?: string | null;
+  /** @nullable */
   latitude?: number | null;
   /** @nullable */
   longitude?: number | null;
@@ -197,6 +201,8 @@ export interface UpdatePropertyBody {
   judicialStatus?: UpdatePropertyBodyJudicialStatus;
   images?: string[];
   features?: string[];
+  /** @nullable */
+  mapsUrl?: string | null;
   /** @nullable */
   latitude?: number | null;
   /** @nullable */

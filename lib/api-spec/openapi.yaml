@@ -568,6 +568,8 @@ components:
           type: ["array", "null"]
           items:
             type: string
+        mapsUrl:
+          type: ["string", "null"]
         latitude:
           type: ["number", "null"]
         longitude:
@@ -693,6 +695,8 @@ components:
           type: array
           items:
             type: string
+        mapsUrl:
+          type: ["string", "null"]
         latitude:
           type: ["number", "null"]
         longitude:
@@ -743,6 +747,8 @@ components:
           type: array
           items:
             type: string
+        mapsUrl:
+          type: ["string", "null"]
         latitude:
           type: ["number", "null"]
         longitude:

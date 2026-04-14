@@ -24,6 +24,7 @@ const propertySchema = z.object({
   state: z.string().min(2, "Estado requerido"),
   city: z.string().min(2, "Ciudad requerida"),
   address: z.string().min(5, "Dirección requerida"),
+  mapsUrl: z.string().url("Enlace inválido").optional().or(z.literal("")),
   price: z.coerce.number().min(1, "Precio requerido"),
   originalPrice: z.coerce.number().optional().nullable(),
   discount: z.coerce.number().optional().nullable(),
@@ -83,6 +84,7 @@ export default function AdminPropiedadesForm() {
       state: "",
       city: "",
       address: "",
+      mapsUrl: "",
       price: 0,
       originalPrice: null,
       discount: null,
@@ -111,15 +113,20 @@ export default function AdminPropiedadesForm() {
         areaSqm: property.areaSqm ?? null,
         lotSizeSqm: property.lotSizeSqm ?? null,
         features: property.features ?? [],
+        mapsUrl: property.mapsUrl ?? "",
       });
     }
   }, [property, isEditing, form]);
 
   const onSubmit = (values: z.infer<typeof propertySchema>) => {
+    const payload = {
+      ...values,
+      mapsUrl: values.mapsUrl?.trim() || null,
+    };
     if (isEditing) {
-      updateMutation.mutate({ id: propertyId, data: values });
+      updateMutation.mutate({ id: propertyId, data: payload });
     } else {
-      createMutation.mutate({ data: values });
+      createMutation.mutate({ data: payload });
     }
   };
 
@@ -310,6 +317,14 @@ export default function AdminPropiedadesForm() {
                 )}/>
                 <FormField control={form.control} name="address" render={({ field }) => (
                   <FormItem className="md:col-span-2"><FormLabel>Dirección / Colonia</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="mapsUrl" render={({ field }) => (
+                  <FormItem className="md:col-span-2">
+                    <FormLabel>Enlace de Google Maps (opcional)</FormLabel>
+                    <FormControl><Input placeholder="https://maps.google.com/..." {...field} /></FormControl>
+                    <p className="text-xs text-muted-foreground">Si pegas un enlace de Google Maps, se mostrará el mapa de ese enlace en vez de buscar por dirección.</p>
+                    <FormMessage />
+                  </FormItem>
                 )}/>
               </div>
             </CardContent>

@@ -36,6 +36,8 @@ export interface Property {
   /** @nullable */
   features?: string[] | null;
   /** @nullable */
+  mapsUrl?: string | null;
+  /** @nullable */
   latitude?: number | null;
   /** @nullable */
   longitude?: number | null;

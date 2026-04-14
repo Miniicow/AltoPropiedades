@@ -33,6 +33,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     judicialStatus: p.judicialStatus,
     images: p.images || [],
     features: p.features || [],
+    mapsUrl: p.mapsUrl || null,
     latitude: p.latitude ? Number(p.latitude) : null,
     longitude: p.longitude ? Number(p.longitude) : null,
     featured: p.featured,

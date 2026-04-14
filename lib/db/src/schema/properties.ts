@@ -21,6 +21,7 @@ export const propertiesTable = pgTable("properties", {
   judicialStatus: text("judicial_status").notNull(),
   images: text("images").array().notNull().default([]),
   features: text("features").array().default([]),
+  mapsUrl: text("maps_url"),
   latitude: numeric("latitude", { precision: 10, scale: 7 }),
   longitude: numeric("longitude", { precision: 10, scale: 7 }),
   featured: boolean("featured").notNull().default(false),

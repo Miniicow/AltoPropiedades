@@ -51,6 +51,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     judicialStatus: p.judicialStatus,
     images: p.images || [],
     features: p.features || [],
+    mapsUrl: p.mapsUrl || null,
     latitude: p.latitude ? Number(p.latitude) : null,
     longitude: p.longitude ? Number(p.longitude) : null,
     featured: p.featured,
@@ -183,6 +184,7 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
       judicialStatus: data.judicialStatus,
       images: data.images ?? [],
       features: data.features ?? [],
+      mapsUrl: data.mapsUrl ?? null,
       latitude: data.latitude != null ? String(data.latitude) : null,
       longitude: data.longitude != null ? String(data.longitude) : null,
       featured: data.featured ?? false,
@@ -229,6 +231,7 @@ router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
   if (data.judicialStatus !== undefined) updateData.judicialStatus = data.judicialStatus;
   if (data.images !== undefined) updateData.images = data.images;
   if (data.features !== undefined) updateData.features = data.features;
+  if (data.mapsUrl !== undefined) updateData.mapsUrl = data.mapsUrl ?? null;
   if (data.latitude !== undefined) updateData.latitude = data.latitude != null ? String(data.latitude) : null;
   if (data.longitude !== undefined) updateData.longitude = data.longitude != null ? String(data.longitude) : null;
   if (data.featured !== undefined) updateData.featured = data.featured;

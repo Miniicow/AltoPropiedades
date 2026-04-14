@@ -233,15 +233,27 @@ export default function PropertyDetail() {
             <div>
                <h2 className="text-2xl font-bold mb-4">Ubicación</h2>
                <div className="rounded-xl border overflow-hidden">
-                 <iframe
-                   width="100%"
-                   height="350"
-                   style={{ border: 0 }}
-                   loading="lazy"
-                   referrerPolicy="no-referrer-when-downgrade"
-                   src={`https://maps.google.com/maps?q=${encodeURIComponent(`${property.address}, ${property.city}, ${property.state}, México`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                   allowFullScreen
-                 />
+                 {property.mapsUrl ? (
+                   <iframe
+                     width="100%"
+                     height="350"
+                     style={{ border: 0 }}
+                     loading="lazy"
+                     referrerPolicy="no-referrer-when-downgrade"
+                     src={property.mapsUrl.includes("/embed") ? property.mapsUrl : `https://maps.google.com/maps?q=${encodeURIComponent(property.mapsUrl)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                     allowFullScreen
+                   />
+                 ) : (
+                   <iframe
+                     width="100%"
+                     height="350"
+                     style={{ border: 0 }}
+                     loading="lazy"
+                     referrerPolicy="no-referrer-when-downgrade"
+                     src={`https://maps.google.com/maps?q=${encodeURIComponent(`${property.address}, ${property.city}, ${property.state}, México`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                     allowFullScreen
+                   />
+                 )}
                </div>
                <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
                  <MapPin className="h-4 w-4" />

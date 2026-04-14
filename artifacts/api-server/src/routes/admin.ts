@@ -554,7 +554,21 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       results.push({ row: rowNum, status: "ok", title });
       created++;
     } catch (err: any) {
-      results.push({ row: rowNum, status: "error", title: String(row.titulo || ""), error: err.message });
+      const pgErr = err?.cause || err;
+      let errorMsg = pgErr.message || err.message || "Error desconocido";
+      if (pgErr.code === "23505") {
+        errorMsg = "Propiedad duplicada: ya existe un registro con los mismos datos.";
+      } else if (pgErr.code === "23502") {
+        const col = pgErr.column || "";
+        errorMsg = `Campo obligatorio faltante en la base de datos${col ? `: ${col}` : ""}.`;
+      } else if (pgErr.code === "22P02") {
+        errorMsg = "Tipo de dato inválido: revisa que los números sean números y los textos sean textos.";
+      } else if (pgErr.code === "22003") {
+        errorMsg = "Número fuera de rango: el precio o algún valor numérico es demasiado grande.";
+      } else if (pgErr.detail) {
+        errorMsg = `${errorMsg} — ${pgErr.detail}`;
+      }
+      results.push({ row: rowNum, status: "error", title: String(row.titulo || ""), error: errorMsg });
     }
   }
 

@@ -101,8 +101,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 </span>
               )}
             </div>
-            <span className="text-sm font-medium text-secondary group-hover:translate-x-1 transition-transform duration-300">
-              Ver Detalles →
+            <span className="text-xs font-medium text-primary/60 uppercase tracking-wider group-hover:text-primary transition-colors duration-300">
+              Ver más
             </span>
           </div>
         </CardFooter>

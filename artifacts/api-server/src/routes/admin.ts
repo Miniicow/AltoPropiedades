@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, count, desc } from "drizzle-orm";
 import crypto from "crypto";
 import multer from "multer";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import { db, propertiesTable, leadsTable, adminUsersTable } from "@workspace/db";
 import {
   AdminLoginBody,
@@ -372,60 +372,67 @@ const TEMPLATE_COLUMNS = [
 const VALID_PROPERTY_TYPES = ["casa", "departamento", "terreno", "local_comercial", "oficina", "bodega"];
 const VALID_JUDICIAL_STATUSES = ["en_proceso", "adjudicado", "escriturado", "entrega_inmediata"];
 
-router.get("/admin/properties/template", (req, res): void => {
+router.get("/admin/properties/template", async (req, res): Promise<void> => {
   if (!requireAdmin(req, res)) return;
 
-  const wb = XLSX.utils.book_new();
+  const wb = new ExcelJS.Workbook();
 
-  const exampleRows = [
-    {
-      titulo: "Casa en Polanco",
-      descripcion: "Hermosa casa de 3 pisos con jardín",
-      tipo_propiedad: "casa",
-      estado: "Ciudad de México",
-      ciudad: "Miguel Hidalgo",
-      direccion: "Polanco, Calle Ejemplo 123",
-      enlace_google_maps: "https://maps.google.com/?q=19.4326,-99.1332",
-      precio: 2500000,
-      valor_comercial: 3500000,
-      descuento_porcentaje: 28.5,
-      recamaras: 3,
-      banos: 2.5,
-      estacionamientos: 2,
-      construccion_m2: 250,
-      terreno_m2: 300,
-      estatus_juridico: "adjudicado",
-      amenidades: "Alberca, Jardín, Vigilancia 24/7",
-      destacada: "sí",
-    },
-    {
-      titulo: "Departamento en Reforma",
-      descripcion: "Departamento con vista panorámica",
-      tipo_propiedad: "departamento",
-      estado: "Ciudad de México",
-      ciudad: "Cuauhtémoc",
-      direccion: "Paseo de la Reforma 200",
-      enlace_google_maps: "",
-      precio: 1800000,
-      valor_comercial: 2400000,
-      descuento_porcentaje: 25,
-      recamaras: 2,
-      banos: 2,
-      estacionamientos: 1,
-      construccion_m2: 120,
-      terreno_m2: "",
-      estatus_juridico: "en_proceso",
-      amenidades: "Gimnasio, Roof Garden",
-      destacada: "no",
-    },
+  const ws = wb.addWorksheet("Propiedades");
+  ws.columns = TEMPLATE_COLUMNS.map((col) => ({
+    header: col,
+    key: col,
+    width: Math.max(col.length + 2, 20),
+  }));
+
+  ws.addRow({
+    titulo: "Casa en Polanco",
+    descripcion: "Hermosa casa de 3 pisos con jardín",
+    tipo_propiedad: "casa",
+    estado: "Ciudad de México",
+    ciudad: "Miguel Hidalgo",
+    direccion: "Polanco, Calle Ejemplo 123",
+    enlace_google_maps: "https://maps.google.com/?q=19.4326,-99.1332",
+    precio: 2500000,
+    valor_comercial: 3500000,
+    descuento_porcentaje: 28.5,
+    recamaras: 3,
+    banos: 2.5,
+    estacionamientos: 2,
+    construccion_m2: 250,
+    terreno_m2: 300,
+    estatus_juridico: "adjudicado",
+    amenidades: "Alberca, Jardín, Vigilancia 24/7",
+    destacada: "sí",
+  });
+
+  ws.addRow({
+    titulo: "Departamento en Reforma",
+    descripcion: "Departamento con vista panorámica",
+    tipo_propiedad: "departamento",
+    estado: "Ciudad de México",
+    ciudad: "Cuauhtémoc",
+    direccion: "Paseo de la Reforma 200",
+    enlace_google_maps: "",
+    precio: 1800000,
+    valor_comercial: 2400000,
+    descuento_porcentaje: 25,
+    recamaras: 2,
+    banos: 2,
+    estacionamientos: 1,
+    construccion_m2: 120,
+    terreno_m2: "",
+    estatus_juridico: "en_proceso",
+    amenidades: "Gimnasio, Roof Garden",
+    destacada: "no",
+  });
+
+  const wsInstructions = wb.addWorksheet("Instrucciones");
+  wsInstructions.columns = [
+    { width: 25 },
+    { width: 35 },
+    { width: 12 },
+    { width: 50 },
   ];
-
-  const ws = XLSX.utils.json_to_sheet(exampleRows, { header: TEMPLATE_COLUMNS });
-
-  const colWidths = TEMPLATE_COLUMNS.map((col) => ({ wch: Math.max(col.length + 2, 20) }));
-  ws["!cols"] = colWidths;
-
-  XLSX.utils.book_append_sheet(wb, ws, "Propiedades");
 
   const instructionsData = [
     ["Campo", "Descripción", "Requerido", "Valores permitidos"],
@@ -448,11 +455,9 @@ router.get("/admin/properties/template", (req, res): void => {
     ["amenidades", "Lista separada por comas", "No", "Texto libre"],
     ["destacada", "Mostrar en página de inicio", "No", "sí / no"],
   ];
-  const wsInstructions = XLSX.utils.aoa_to_sheet(instructionsData);
-  wsInstructions["!cols"] = [{ wch: 25 }, { wch: 35 }, { wch: 12 }, { wch: 50 }];
-  XLSX.utils.book_append_sheet(wb, wsInstructions, "Instrucciones");
+  instructionsData.forEach((row) => wsInstructions.addRow(row));
 
-  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+  const buf = Buffer.from(await wb.xlsx.writeBuffer());
 
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   res.setHeader("Content-Disposition", "attachment; filename=template_propiedades.xlsx");
@@ -468,21 +473,47 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
     return;
   }
 
-  let wb: XLSX.WorkBook;
+  const wb = new ExcelJS.Workbook();
   try {
-    wb = XLSX.read(file.buffer, { type: "buffer", raw: true, cellDates: false });
+    await wb.xlsx.load(file.buffer);
   } catch {
     res.status(400).json({ error: "No se pudo leer el archivo. Asegúrate de que sea un archivo .xlsx válido." });
     return;
   }
 
-  const sheetName = wb.SheetNames[0];
-  if (!sheetName) {
+  const ws = wb.worksheets[0];
+  if (!ws) {
     res.status(400).json({ error: "El archivo no contiene hojas de cálculo." });
     return;
   }
 
-  const rows: any[] = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "", raw: true });
+  const getCellValue = (cell: ExcelJS.Cell): any => {
+    const v = cell.value;
+    if (v === null || v === undefined) return "";
+    if (typeof v === "object" && "formula" in v) return (v as ExcelJS.CellFormulaValue).result ?? "";
+    if (typeof v === "object" && "richText" in v) return (v as ExcelJS.CellRichTextValue).richText.map((r) => r.text).join("");
+    if (typeof v === "object" && "text" in v) return (v as ExcelJS.CellHyperlinkValue).text;
+    return v;
+  };
+
+  const headers: string[] = [];
+  const headerRow = ws.getRow(1);
+  headerRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+    headers[colNumber - 1] = String(getCellValue(cell) ?? "").trim();
+  });
+
+  const rows: any[] = [];
+  ws.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    const hasData = row.values && (row.values as any[]).some((v: any, i: number) => i > 0 && v !== null && v !== undefined && v !== "");
+    if (!hasData) return;
+    const obj: Record<string, any> = {};
+    headers.forEach((header, idx) => {
+      if (header) obj[header] = getCellValue(row.getCell(idx + 1));
+    });
+    rows.push(obj);
+  });
+
   if (rows.length === 0) {
     res.status(400).json({ error: "El archivo está vacío. Agrega al menos una fila de datos." });
     return;

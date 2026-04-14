@@ -1,0 +1,159 @@
+import { Router, type IRouter } from "express";
+import { eq, and, ilike, gte, lte, sql, count } from "drizzle-orm";
+import { db, propertiesTable } from "@workspace/db";
+import {
+  ListPropertiesQueryParams,
+  ListPropertiesResponse,
+  GetPropertyParams,
+  GetPropertyResponse,
+  GetPropertiesSummaryResponse,
+  GetFeaturedPropertiesResponse,
+  GetAvailableStatesResponse,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+function formatProperty(p: typeof propertiesTable.$inferSelect) {
+  return {
+    id: p.id,
+    title: p.title,
+    description: p.description,
+    propertyType: p.propertyType,
+    state: p.state,
+    city: p.city,
+    address: p.address,
+    price: Number(p.price),
+    originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
+    discount: p.discount ? Number(p.discount) : null,
+    bedrooms: p.bedrooms,
+    bathrooms: p.bathrooms,
+    parkingSpaces: p.parkingSpaces,
+    areaSqm: p.areaSqm ? Number(p.areaSqm) : null,
+    lotSizeSqm: p.lotSizeSqm ? Number(p.lotSizeSqm) : null,
+    judicialStatus: p.judicialStatus,
+    images: p.images || [],
+    features: p.features || [],
+    latitude: p.latitude ? Number(p.latitude) : null,
+    longitude: p.longitude ? Number(p.longitude) : null,
+    featured: p.featured,
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  };
+}
+
+router.get("/properties", async (req, res): Promise<void> => {
+  const parsed = ListPropertiesQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { propertyType, state, judicialStatus, search, minPrice, maxPrice, page = 1, limit = 12 } = parsed.data;
+
+  const conditions = [];
+  if (propertyType) conditions.push(eq(propertiesTable.propertyType, propertyType));
+  if (state) conditions.push(eq(propertiesTable.state, state));
+  if (judicialStatus) conditions.push(eq(propertiesTable.judicialStatus, judicialStatus));
+  if (search) conditions.push(ilike(propertiesTable.title, `%${search}%`));
+  if (minPrice != null) conditions.push(gte(propertiesTable.price, String(minPrice)));
+  if (maxPrice != null) conditions.push(lte(propertiesTable.price, String(maxPrice)));
+
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const [totalResult] = await db
+    .select({ count: count() })
+    .from(propertiesTable)
+    .where(where);
+
+  const total = totalResult?.count ?? 0;
+  const offset = (page - 1) * limit;
+
+  const properties = await db
+    .select()
+    .from(propertiesTable)
+    .where(where)
+    .orderBy(propertiesTable.createdAt)
+    .limit(limit)
+    .offset(offset);
+
+  res.json(
+    ListPropertiesResponse.parse({
+      properties: properties.map(formatProperty),
+      total,
+      page,
+      totalPages: Math.ceil(total / limit),
+    }),
+  );
+});
+
+router.get("/properties/summary", async (_req, res): Promise<void> => {
+  const [totalResult] = await db.select({ count: count() }).from(propertiesTable);
+
+  const byType = await db
+    .select({ type: propertiesTable.propertyType, count: count() })
+    .from(propertiesTable)
+    .groupBy(propertiesTable.propertyType);
+
+  const byState = await db
+    .select({ state: propertiesTable.state, count: count() })
+    .from(propertiesTable)
+    .groupBy(propertiesTable.state);
+
+  const byStatus = await db
+    .select({ status: propertiesTable.judicialStatus, count: count() })
+    .from(propertiesTable)
+    .groupBy(propertiesTable.judicialStatus);
+
+  res.json(
+    GetPropertiesSummaryResponse.parse({
+      totalProperties: totalResult?.count ?? 0,
+      byType,
+      byState,
+      byStatus,
+    }),
+  );
+});
+
+router.get("/properties/featured", async (_req, res): Promise<void> => {
+  const featured = await db
+    .select()
+    .from(propertiesTable)
+    .where(eq(propertiesTable.featured, true))
+    .limit(6);
+
+  res.json(GetFeaturedPropertiesResponse.parse(featured.map(formatProperty)));
+});
+
+router.get("/properties/states", async (_req, res): Promise<void> => {
+  const states = await db
+    .selectDistinct({ state: propertiesTable.state })
+    .from(propertiesTable)
+    .orderBy(propertiesTable.state);
+
+  res.json(GetAvailableStatesResponse.parse(states.map((s) => s.state)));
+});
+
+router.get("/properties/:id", async (req, res): Promise<void> => {
+  const params = GetPropertyParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = parseInt(raw, 10);
+
+  const [property] = await db
+    .select()
+    .from(propertiesTable)
+    .where(eq(propertiesTable.id, id));
+
+  if (!property) {
+    res.status(404).json({ error: "Property not found" });
+    return;
+  }
+
+  res.json(GetPropertyResponse.parse(formatProperty(property)));
+});
+
+export default router;

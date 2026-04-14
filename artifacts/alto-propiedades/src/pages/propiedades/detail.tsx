@@ -1,0 +1,357 @@
+import { Layout } from "@/components/layout/Layout";
+import { useGetProperty, useCreateLead } from "@workspace/api-client-react";
+import { useParams } from "wouter";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
+import { MapPin, Bed, Bath, Maximize, CheckCircle2, ChevronLeft, Building, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import useEmblaCarousel from "embla-carousel-react";
+
+const leadSchema = z.object({
+  name: z.string().min(2, "Nombre requerido"),
+  email: z.string().email("Correo inválido"),
+  phone: z.string().min(10, "Teléfono de 10 dígitos").max(15, "Teléfono muy largo"),
+  message: z.string().min(10, "Mensaje muy corto"),
+});
+
+export default function PropertyDetail() {
+  const { id } = useParams<{ id: string }>();
+  const { toast } = useToast();
+  const propertyId = parseInt(id, 10);
+
+  const { data: property, isLoading, error } = useGetProperty(propertyId, {
+    query: {
+      enabled: !!propertyId && !isNaN(propertyId),
+    }
+  });
+
+  const createLead = useCreateLead({
+    mutation: {
+      onSuccess: () => {
+        toast({
+          title: "Mensaje enviado",
+          description: "Un asesor se pondrá en contacto contigo pronto.",
+        });
+        form.reset();
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Hubo un problema al enviar tu mensaje. Intenta de nuevo.",
+          variant: "destructive",
+        });
+      }
+    }
+  });
+
+  const form = useForm<z.infer<typeof leadSchema>>({
+    resolver: zodResolver(leadSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      message: "Hola, me interesa recibir más información sobre esta propiedad.",
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof leadSchema>) {
+    createLead.mutate({
+      data: {
+        ...values,
+        propertyId,
+      }
+    });
+  }
+
+  const [emblaRef] = useEmblaCarousel({ loop: true });
+
+  if (isLoading) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-8">
+          <Skeleton className="h-8 w-32 mb-8" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-6">
+              <Skeleton className="h-[400px] w-full rounded-xl" />
+              <Skeleton className="h-12 w-3/4" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+            <div className="space-y-6">
+              <Skeleton className="h-[400px] w-full rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error || !property) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-24 text-center">
+          <h2 className="text-2xl font-bold mb-4">Propiedad no encontrada</h2>
+          <p className="text-muted-foreground mb-8">La propiedad que buscas no existe o ha sido removida.</p>
+          <Link href="/propiedades">
+            <Button>Volver al catálogo</Button>
+          </Link>
+        </div>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <div className="bg-muted/30 py-4 border-b">
+        <div className="container mx-auto px-4">
+          <Link href="/propiedades" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+            <ChevronLeft className="h-4 w-4 mr-1" />
+            Volver a resultados
+          </Link>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-8">
+            
+            {/* Header Info */}
+            <div>
+              <div className="flex flex-wrap gap-2 mb-4">
+                <Badge variant="secondary" className="bg-secondary/20 text-secondary-foreground hover:bg-secondary/30">
+                  {JUDICIAL_STATUSES[property.judicialStatus]}
+                </Badge>
+                <Badge variant="outline">
+                  {PROPERTY_TYPES[property.propertyType]}
+                </Badge>
+                {property.featured && (
+                  <Badge className="bg-primary text-primary-foreground">Destacada</Badge>
+                )}
+              </div>
+              <h1 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-3">
+                {property.title}
+              </h1>
+              <p className="text-lg text-muted-foreground flex items-center gap-2">
+                <MapPin className="h-5 w-5 shrink-0" />
+                {property.address}, {property.city}, {property.state}
+              </p>
+            </div>
+
+            {/* Gallery */}
+            <div className="rounded-xl overflow-hidden bg-card border">
+              {property.images && property.images.length > 0 ? (
+                <div className="overflow-hidden" ref={emblaRef}>
+                  <div className="flex">
+                    {property.images.map((img, i) => (
+                      <div className="flex-[0_0_100%] min-w-0" key={i}>
+                         <img 
+                          src={`/api/storage${img}`} 
+                          alt={`Imagen ${i+1}`} 
+                          className="w-full aspect-[16/9] object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="aspect-[16/9] flex items-center justify-center bg-muted">
+                  <Building className="h-16 w-16 text-muted-foreground/30" />
+                </div>
+              )}
+            </div>
+
+            {/* Details Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 bg-card border rounded-xl">
+              {property.bedrooms != null && (
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm text-muted-foreground flex items-center gap-1"><Bed className="h-4 w-4"/> Recámaras</span>
+                  <span className="text-lg font-bold">{property.bedrooms}</span>
+                </div>
+              )}
+              {property.bathrooms != null && (
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm text-muted-foreground flex items-center gap-1"><Bath className="h-4 w-4"/> Baños</span>
+                  <span className="text-lg font-bold">{property.bathrooms}</span>
+                </div>
+              )}
+              {property.parkingSpaces != null && (
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm text-muted-foreground">Estacionamientos</span>
+                  <span className="text-lg font-bold">{property.parkingSpaces}</span>
+                </div>
+              )}
+              {property.areaSqm != null && (
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm text-muted-foreground flex items-center gap-1"><Maximize className="h-4 w-4"/> Construcción</span>
+                  <span className="text-lg font-bold">{property.areaSqm} m²</span>
+                </div>
+              )}
+              {property.lotSizeSqm != null && (
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm text-muted-foreground">Terreno</span>
+                  <span className="text-lg font-bold">{property.lotSizeSqm} m²</span>
+                </div>
+              )}
+            </div>
+
+            {/* Description */}
+            <div>
+              <h2 className="text-2xl font-bold mb-4">Descripción</h2>
+              <div className="prose max-w-none text-muted-foreground whitespace-pre-wrap">
+                {property.description}
+              </div>
+            </div>
+
+            {/* Features */}
+            {property.features && property.features.length > 0 && (
+              <div>
+                <h2 className="text-2xl font-bold mb-4">Características</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {property.features.map((feature, i) => (
+                    <div key={i} className="flex items-center gap-2 text-muted-foreground">
+                      <CheckCircle2 className="h-5 w-5 text-secondary shrink-0" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Map Placeholder */}
+            <div>
+               <h2 className="text-2xl font-bold mb-4">Ubicación</h2>
+               <div className="aspect-[21/9] bg-muted rounded-xl border flex items-center justify-center relative overflow-hidden">
+                 <div className="absolute inset-0 opacity-20 bg-[url('https://maps.wikimedia.org/osm-intl/12/963/1592.png')] bg-cover bg-center mix-blend-luminosity"></div>
+                 <div className="flex flex-col items-center gap-2 relative z-10 p-6 bg-background/80 backdrop-blur-sm rounded-lg shadow-sm border">
+                   <MapPin className="h-8 w-8 text-primary" />
+                   <p className="font-medium text-center">{property.city}, {property.state}</p>
+                   <p className="text-sm text-muted-foreground text-center">Ubicación aproximada</p>
+                 </div>
+               </div>
+            </div>
+
+          </div>
+
+          {/* Sidebar / CTA */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24 space-y-6">
+              
+              {/* Pricing Card */}
+              <Card className="border-primary/20 shadow-lg">
+                <CardHeader className="bg-primary/5 pb-4">
+                  <CardTitle className="text-sm text-muted-foreground font-normal">Precio de Oportunidad</CardTitle>
+                  <div className="mt-2">
+                    <div className="text-3xl md:text-4xl font-bold text-primary mb-1">
+                      {formatCurrency(property.price)}
+                    </div>
+                    {property.originalPrice && property.discount && (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="line-through text-muted-foreground">
+                          Valor comercial: {formatCurrency(property.originalPrice)}
+                        </span>
+                        <Badge variant="destructive" className="font-bold">
+                          Ahorras {property.discount}%
+                        </Badge>
+                      </div>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="bg-secondary/10 text-secondary-foreground p-4 rounded-lg mb-6 flex items-start gap-3">
+                    <Building className="h-5 w-5 shrink-0 mt-0.5" />
+                    <p className="text-sm font-medium leading-relaxed">
+                      Esta propiedad es un remate bancario. No se aceptan créditos hipotecarios. Operación de contado.
+                    </p>
+                  </div>
+
+                  <h3 className="font-bold mb-4">Solicitar Información</h3>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input placeholder="Nombre completo" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input type="email" placeholder="Correo electrónico" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input placeholder="Teléfono a 10 dígitos" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="message"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Mensaje" 
+                                className="min-h-[100px] resize-none" 
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button 
+                        type="submit" 
+                        className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 h-12 text-base font-bold"
+                        disabled={createLead.isPending}
+                      >
+                        {createLead.isPending ? "Enviando..." : "Contactar Asesor"}
+                        {!createLead.isPending && <ArrowRight className="ml-2 h-4 w-4" />}
+                      </Button>
+                      <p className="text-xs text-center text-muted-foreground mt-2">
+                        Al enviar, aceptas nuestros términos y aviso de privacidad.
+                      </p>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </Layout>
+  );
+}

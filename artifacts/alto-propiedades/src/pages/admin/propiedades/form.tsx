@@ -1,0 +1,432 @@
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { useGetProperty, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus } from "@workspace/api-client-react";
+import { useParams, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
+import { useEffect, useState } from "react";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent } from "@/components/ui/card";
+import { X, Upload, Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const propertySchema = z.object({
+  title: z.string().min(5, "Título requerido"),
+  description: z.string().min(10, "Descripción requerida"),
+  propertyType: z.nativeEnum(CreatePropertyBodyPropertyType),
+  state: z.string().min(2, "Estado requerido"),
+  city: z.string().min(2, "Ciudad requerida"),
+  address: z.string().min(5, "Dirección requerida"),
+  price: z.coerce.number().min(1, "Precio requerido"),
+  originalPrice: z.coerce.number().optional().nullable(),
+  discount: z.coerce.number().optional().nullable(),
+  bedrooms: z.coerce.number().optional().nullable(),
+  bathrooms: z.coerce.number().optional().nullable(),
+  parkingSpaces: z.coerce.number().optional().nullable(),
+  areaSqm: z.coerce.number().optional().nullable(),
+  lotSizeSqm: z.coerce.number().optional().nullable(),
+  judicialStatus: z.nativeEnum(CreatePropertyBodyJudicialStatus),
+  images: z.array(z.string()).default([]),
+  features: z.array(z.string()).default([]),
+  featured: z.boolean().default(false),
+});
+
+export default function AdminPropiedadesForm() {
+  const { id } = useParams<{ id: string }>();
+  const isEditing = !!id && id !== "nueva";
+  const propertyId = parseInt(id || "0", 10);
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  
+  const [featureInput, setFeatureInput] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const { data: property, isLoading: isLoadingProperty } = useGetProperty(propertyId, {
+    query: { enabled: isEditing }
+  });
+
+  const createMutation = useAdminCreateProperty({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Propiedad creada exitosamente" });
+        setLocation("/admin/propiedades");
+      },
+      onError: () => toast({ title: "Error al crear", variant: "destructive" })
+    }
+  });
+
+  const updateMutation = useAdminUpdateProperty({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Propiedad actualizada" });
+        setLocation("/admin/propiedades");
+      },
+      onError: () => toast({ title: "Error al actualizar", variant: "destructive" })
+    }
+  });
+
+  const requestUploadUrl = useRequestUploadUrl();
+
+  const form = useForm<z.infer<typeof propertySchema>>({
+    resolver: zodResolver(propertySchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      propertyType: CreatePropertyBodyPropertyType.casa,
+      state: "",
+      city: "",
+      address: "",
+      price: 0,
+      originalPrice: null,
+      discount: null,
+      bedrooms: null,
+      bathrooms: null,
+      parkingSpaces: null,
+      areaSqm: null,
+      lotSizeSqm: null,
+      judicialStatus: CreatePropertyBodyJudicialStatus.en_proceso,
+      images: [],
+      features: [],
+      featured: false,
+    }
+  });
+
+  useEffect(() => {
+    if (isEditing && property) {
+      form.reset({
+        ...property,
+        // Ensure nulls aren't undefined
+        originalPrice: property.originalPrice ?? null,
+        discount: property.discount ?? null,
+        bedrooms: property.bedrooms ?? null,
+        bathrooms: property.bathrooms ?? null,
+        parkingSpaces: property.parkingSpaces ?? null,
+        areaSqm: property.areaSqm ?? null,
+        lotSizeSqm: property.lotSizeSqm ?? null,
+        features: property.features ?? [],
+      });
+    }
+  }, [property, isEditing, form]);
+
+  const onSubmit = (values: z.infer<typeof propertySchema>) => {
+    if (isEditing) {
+      updateMutation.mutate({ id: propertyId, data: values });
+    } else {
+      createMutation.mutate({ data: values });
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    try {
+      // 1. Request presigned URL
+      const { uploadURL, objectPath } = await requestUploadUrl.mutateAsync({
+        data: {
+          name: file.name,
+          size: file.size,
+          contentType: file.type
+        }
+      });
+
+      // 2. Upload to GCS directly
+      const response = await fetch(uploadURL, {
+        method: "PUT",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+
+      if (!response.ok) throw new Error("Fallo al subir imagen");
+
+      // 3. Add to form state
+      const currentImages = form.getValues("images");
+      form.setValue("images", [...currentImages, objectPath]);
+      
+    } catch (err) {
+      toast({ title: "Error al subir imagen", variant: "destructive" });
+    } finally {
+      setUploadingImage(false);
+      // Reset input
+      if (e.target) e.target.value = '';
+    }
+  };
+
+  const addFeature = () => {
+    if (featureInput.trim()) {
+      const current = form.getValues("features");
+      form.setValue("features", [...current, featureInput.trim()]);
+      setFeatureInput("");
+    }
+  };
+
+  const removeFeature = (index: number) => {
+    const current = form.getValues("features");
+    form.setValue("features", current.filter((_, i) => i !== index));
+  };
+
+  const removeImage = (index: number) => {
+    const current = form.getValues("images");
+    form.setValue("images", current.filter((_, i) => i !== index));
+  };
+
+  const isSaving = createMutation.isPending || updateMutation.isPending;
+
+  if (isEditing && isLoadingProperty) {
+    return (
+      <AdminLayout>
+        <div className="space-y-6">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-[600px] w-full" />
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <AdminLayout>
+      <div className="mb-8 flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight text-primary">
+          {isEditing ? "Editar Propiedad" : "Nueva Propiedad"}
+        </h1>
+        <Button variant="outline" onClick={() => setLocation("/admin/propiedades")}>
+          Cancelar
+        </Button>
+      </div>
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-4xl">
+          
+          <Card>
+            <CardContent className="p-6 space-y-6">
+              <div className="flex items-center justify-between border-b pb-4">
+                <div className="space-y-0.5">
+                  <h2 className="text-xl font-bold">Información Principal</h2>
+                  <p className="text-sm text-muted-foreground">Datos generales de la propiedad.</p>
+                </div>
+                <FormField
+                  control={form.control}
+                  name="featured"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center gap-2 space-y-0 bg-primary/5 p-3 rounded-lg border border-primary/20">
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                      <FormLabel className="font-bold text-primary cursor-pointer m-0">Destacar en Inicio</FormLabel>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>Título</FormLabel>
+                      <FormControl><Input {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="propertyType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tipo de Propiedad</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {Object.entries(PROPERTY_TYPES).map(([val, label]) => (
+                            <SelectItem key={val} value={val}>{label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="judicialStatus"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Estatus Jurídico</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {Object.entries(JUDICIAL_STATUSES).map(([val, label]) => (
+                            <SelectItem key={val} value={val}>{label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>Descripción Completa</FormLabel>
+                      <FormControl><Textarea className="min-h-[150px]" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 space-y-6">
+              <div className="border-b pb-4">
+                <h2 className="text-xl font-bold">Ubicación</h2>
+              </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                <FormField control={form.control} name="state" render={({ field }) => (
+                  <FormItem><FormLabel>Estado</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="city" render={({ field }) => (
+                  <FormItem><FormLabel>Ciudad / Municipio</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="address" render={({ field }) => (
+                  <FormItem className="md:col-span-2"><FormLabel>Dirección / Colonia</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 space-y-6">
+              <div className="border-b pb-4">
+                <h2 className="text-xl font-bold">Valores y Dimensiones</h2>
+              </div>
+              <div className="grid gap-6 md:grid-cols-3">
+                <FormField control={form.control} name="price" render={({ field }) => (
+                  <FormItem><FormLabel>Precio de Venta</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="originalPrice" render={({ field }) => (
+                  <FormItem><FormLabel>Valor Comercial (Opcional)</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="discount" render={({ field }) => (
+                  <FormItem><FormLabel>% Descuento (Opcional)</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                
+                <FormField control={form.control} name="bedrooms" render={({ field }) => (
+                  <FormItem><FormLabel>Recámaras</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="bathrooms" render={({ field }) => (
+                  <FormItem><FormLabel>Baños</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} step="0.5"/></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="parkingSpaces" render={({ field }) => (
+                  <FormItem><FormLabel>Estacionamientos</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                
+                <FormField control={form.control} name="areaSqm" render={({ field }) => (
+                  <FormItem><FormLabel>Construcción (m²)</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="lotSizeSqm" render={({ field }) => (
+                  <FormItem><FormLabel>Terreno (m²)</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 space-y-6">
+              <div className="border-b pb-4">
+                <h2 className="text-xl font-bold">Imágenes</h2>
+                <p className="text-sm text-muted-foreground">Sube las fotos de la propiedad.</p>
+              </div>
+              
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {form.watch("images").map((img, i) => (
+                  <div key={i} className="relative aspect-square rounded-md overflow-hidden border group">
+                    <img src={`/api/storage${img}`} className="w-full h-full object-cover" alt="" />
+                    <button 
+                      type="button" 
+                      className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive"
+                      onClick={() => removeImage(i)}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+                
+                <label className="aspect-square rounded-md border-2 border-dashed flex flex-col items-center justify-center cursor-pointer hover:bg-muted transition-colors text-muted-foreground">
+                  {uploadingImage ? (
+                    <Loader2 className="h-6 w-6 animate-spin" />
+                  ) : (
+                    <>
+                      <Upload className="h-6 w-6 mb-2" />
+                      <span className="text-xs font-medium">Subir Imagen</span>
+                    </>
+                  )}
+                  <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload} disabled={uploadingImage} />
+                </label>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 space-y-6">
+              <div className="border-b pb-4">
+                <h2 className="text-xl font-bold">Amenidades adicionales</h2>
+              </div>
+              
+              <div className="flex gap-2">
+                <Input 
+                  placeholder="Ej: Vigilancia 24/7, Alberca, etc." 
+                  value={featureInput}
+                  onChange={(e) => setFeatureInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addFeature())}
+                />
+                <Button type="button" onClick={addFeature} variant="secondary">Agregar</Button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {form.watch("features").map((feature, i) => (
+                  <div key={i} className="flex items-center gap-1 bg-muted px-3 py-1 rounded-full text-sm">
+                    {feature}
+                    <button type="button" onClick={() => removeFeature(i)} className="text-muted-foreground hover:text-foreground">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="flex justify-end gap-4 sticky bottom-4 bg-background/80 backdrop-blur-sm p-4 rounded-xl border shadow-lg">
+            <Button type="button" variant="outline" onClick={() => setLocation("/admin/propiedades")}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSaving} className="px-8 font-bold text-base">
+              {isSaving ? "Guardando..." : (isEditing ? "Guardar Cambios" : "Crear Propiedad")}
+            </Button>
+          </div>
+
+        </form>
+      </Form>
+    </AdminLayout>
+  );
+}

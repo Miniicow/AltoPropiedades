@@ -1,0 +1,58 @@
+import { App } from "./App";
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+
+import Home from "@/pages/home";
+import Propiedades from "@/pages/propiedades";
+import PropertyDetail from "@/pages/propiedades/detail";
+import AdminLogin from "@/pages/admin/login";
+import AdminDashboard from "@/pages/admin/dashboard";
+import AdminPropiedades from "@/pages/admin/propiedades";
+import AdminPropiedadesForm from "@/pages/admin/propiedades/form";
+import AdminLeads from "@/pages/admin/leads";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/propiedades" component={Propiedades} />
+      <Route path="/propiedades/:id" component={PropertyDetail} />
+      
+      <Route path="/admin" component={AdminLogin} />
+      <Route path="/admin/dashboard" component={AdminDashboard} />
+      <Route path="/admin/propiedades" component={AdminPropiedades} />
+      <Route path="/admin/propiedades/nueva" component={AdminPropiedadesForm} />
+      <Route path="/admin/propiedades/:id/editar" component={AdminPropiedadesForm} />
+      <Route path="/admin/leads" component={AdminLeads} />
+
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function MainApp() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default MainApp;

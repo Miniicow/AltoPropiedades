@@ -124,7 +124,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-24 bg-accent">
+      <section className="py-24 bg-muted/40">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-xs uppercase tracking-[0.25em] text-secondary font-semibold">Nuestro diferencial</span>

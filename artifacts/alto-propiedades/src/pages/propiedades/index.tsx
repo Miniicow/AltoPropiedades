@@ -103,7 +103,7 @@ export default function Propiedades() {
 
   return (
     <Layout>
-      <div className="bg-accent py-10 border-b border-border/40">
+      <div className="bg-muted/50 py-10 border-b border-border/30">
         <div className="container mx-auto px-4 md:px-6">
           <span className="text-xs uppercase tracking-[0.25em] text-secondary font-semibold">Catálogo</span>
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-2">Propiedades Disponibles</h1>

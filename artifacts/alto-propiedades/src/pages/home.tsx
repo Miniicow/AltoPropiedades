@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Building, ShieldCheck, TrendingUp, HandCoins, ArrowRight } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { useGetFeaturedProperties, useGetPropertiesSummary } from "@workspace/api-client-react";
+import { useGetFeaturedProperties } from "@workspace/api-client-react";
 import { PropertyCard } from "@/components/PropertyCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
@@ -12,7 +12,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const { data: featured, isLoading: isLoadingFeatured } = useGetFeaturedProperties();
-  const { data: summary, isLoading: isLoadingSummary } = useGetPropertiesSummary();
+
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,60 +25,39 @@ export default function Home() {
 
   return (
     <Layout>
-      <section className="relative bg-primary text-primary-foreground overflow-hidden min-h-[85vh] flex items-center">
+      <section className="relative bg-primary text-primary-foreground overflow-hidden min-h-[90vh] flex items-center">
         <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/95 to-primary/80 z-10" />
           <img 
             src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=80" 
             alt="Modern home" 
-            className="w-full h-full object-cover object-center opacity-20"
+            className="w-full h-full object-cover object-center opacity-10"
           />
         </div>
         
-        <div className="container mx-auto px-4 md:px-6 py-24 md:py-32 relative z-20">
-          <div className="max-w-3xl space-y-8">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold leading-[1.1] tracking-tight">
-              Adquiere propiedades con hasta <span className="text-secondary">60% de descuento</span>
+        <div className="container mx-auto px-4 md:px-6 relative z-20">
+          <div className="max-w-2xl space-y-10">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.15] tracking-tight">
+              Propiedades hasta <span className="text-secondary">60% menos</span> de su valor comercial
             </h1>
-            <p className="text-lg md:text-xl text-primary-foreground/70 max-w-2xl font-light leading-relaxed">
-              Somos especialistas en remates bancarios y oportunidades de inversión inmobiliaria. 
-              Seguridad jurídica y asesoría integral garantizada.
+            <p className="text-base md:text-lg text-primary-foreground/50 max-w-lg font-light leading-relaxed">
+              Remates bancarios con seguridad jurídica y asesoría integral.
             </p>
             
-            <div className="bg-white/5 backdrop-blur-xl p-3 rounded-2xl max-w-2xl border border-white/10">
-              <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input 
-                    type="text" 
-                    placeholder="Buscar por estado, ciudad o colonia..." 
-                    className="pl-12 h-14 bg-white text-foreground border-transparent rounded-xl text-base focus-visible:ring-secondary"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
-                <Button type="submit" size="lg" className="h-14 bg-secondary text-secondary-foreground hover:bg-secondary/90 px-8 text-base font-semibold rounded-xl">
-                  Buscar
-                </Button>
-              </form>
-            </div>
-            
-            {!isLoadingSummary && summary && (
-              <div className="flex flex-wrap gap-12 mt-12 pt-10 border-t border-white/10">
-                <div className="flex flex-col">
-                  <span className="text-4xl font-serif font-bold">{summary.totalProperties}+</span>
-                  <span className="text-xs text-primary-foreground/50 uppercase tracking-[0.2em] mt-1">Propiedades</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-4xl font-serif font-bold">{summary.byState.length}</span>
-                  <span className="text-xs text-primary-foreground/50 uppercase tracking-[0.2em] mt-1">Estados</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-4xl font-serif font-bold text-secondary">100%</span>
-                  <span className="text-xs text-primary-foreground/50 uppercase tracking-[0.2em] mt-1">Garantía Legal</span>
-                </div>
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 max-w-lg">
+              <div className="relative flex-1">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
+                <Input 
+                  type="text" 
+                  placeholder="Buscar por ciudad o estado..." 
+                  className="pl-11 h-12 bg-white text-foreground border-transparent rounded-full text-sm focus-visible:ring-secondary"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
               </div>
-            )}
+              <Button type="submit" size="lg" className="h-12 bg-secondary text-secondary-foreground hover:bg-secondary/90 px-6 text-sm font-semibold rounded-full">
+                Buscar
+              </Button>
+            </form>
           </div>
         </div>
       </section>

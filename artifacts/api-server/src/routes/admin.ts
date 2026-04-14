@@ -1,6 +1,8 @@
 import { Router, type IRouter } from "express";
 import { eq, count, desc } from "drizzle-orm";
 import crypto from "crypto";
+import multer from "multer";
+import * as XLSX from "xlsx";
 import { db, propertiesTable, leadsTable, adminUsersTable } from "@workspace/db";
 import {
   AdminLoginBody,
@@ -342,6 +344,221 @@ router.delete("/admin/leads/:id", async (req, res): Promise<void> => {
   }
 
   res.sendStatus(204);
+});
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+
+const TEMPLATE_COLUMNS = [
+  "titulo",
+  "descripcion",
+  "tipo_propiedad",
+  "estado",
+  "ciudad",
+  "direccion",
+  "enlace_google_maps",
+  "precio",
+  "valor_comercial",
+  "descuento_porcentaje",
+  "recamaras",
+  "banos",
+  "estacionamientos",
+  "construccion_m2",
+  "terreno_m2",
+  "estatus_juridico",
+  "amenidades",
+  "destacada",
+];
+
+const VALID_PROPERTY_TYPES = ["casa", "departamento", "terreno", "local_comercial", "oficina", "bodega"];
+const VALID_JUDICIAL_STATUSES = ["en_proceso", "adjudicado", "escriturado", "entrega_inmediata"];
+
+router.get("/admin/properties/template", (req, res): void => {
+  if (!requireAdmin(req, res)) return;
+
+  const wb = XLSX.utils.book_new();
+
+  const exampleRows = [
+    {
+      titulo: "Casa en Polanco",
+      descripcion: "Hermosa casa de 3 pisos con jardín",
+      tipo_propiedad: "casa",
+      estado: "Ciudad de México",
+      ciudad: "Miguel Hidalgo",
+      direccion: "Polanco, Calle Ejemplo 123",
+      enlace_google_maps: "https://maps.google.com/?q=19.4326,-99.1332",
+      precio: 2500000,
+      valor_comercial: 3500000,
+      descuento_porcentaje: 28.5,
+      recamaras: 3,
+      banos: 2.5,
+      estacionamientos: 2,
+      construccion_m2: 250,
+      terreno_m2: 300,
+      estatus_juridico: "adjudicado",
+      amenidades: "Alberca, Jardín, Vigilancia 24/7",
+      destacada: "sí",
+    },
+    {
+      titulo: "Departamento en Reforma",
+      descripcion: "Departamento con vista panorámica",
+      tipo_propiedad: "departamento",
+      estado: "Ciudad de México",
+      ciudad: "Cuauhtémoc",
+      direccion: "Paseo de la Reforma 200",
+      enlace_google_maps: "",
+      precio: 1800000,
+      valor_comercial: 2400000,
+      descuento_porcentaje: 25,
+      recamaras: 2,
+      banos: 2,
+      estacionamientos: 1,
+      construccion_m2: 120,
+      terreno_m2: "",
+      estatus_juridico: "en_proceso",
+      amenidades: "Gimnasio, Roof Garden",
+      destacada: "no",
+    },
+  ];
+
+  const ws = XLSX.utils.json_to_sheet(exampleRows, { header: TEMPLATE_COLUMNS });
+
+  const colWidths = TEMPLATE_COLUMNS.map((col) => ({ wch: Math.max(col.length + 2, 20) }));
+  ws["!cols"] = colWidths;
+
+  XLSX.utils.book_append_sheet(wb, ws, "Propiedades");
+
+  const instructionsData = [
+    ["Campo", "Descripción", "Requerido", "Valores permitidos"],
+    ["titulo", "Nombre de la propiedad", "Sí", "Texto libre"],
+    ["descripcion", "Descripción completa", "Sí", "Texto libre"],
+    ["tipo_propiedad", "Tipo de inmueble", "Sí", VALID_PROPERTY_TYPES.join(", ")],
+    ["estado", "Estado de la república", "Sí", "Texto libre"],
+    ["ciudad", "Ciudad o municipio", "Sí", "Texto libre"],
+    ["direccion", "Dirección o colonia", "Sí", "Texto libre"],
+    ["enlace_google_maps", "URL de Google Maps", "No", "URL válida o vacío"],
+    ["precio", "Precio de venta", "Sí", "Número"],
+    ["valor_comercial", "Valor comercial original", "No", "Número o vacío"],
+    ["descuento_porcentaje", "Porcentaje de descuento", "No", "Número o vacío"],
+    ["recamaras", "Número de recámaras", "No", "Número o vacío"],
+    ["banos", "Número de baños", "No", "Número o vacío"],
+    ["estacionamientos", "Espacios de estacionamiento", "No", "Número o vacío"],
+    ["construccion_m2", "Metros cuadrados de construcción", "No", "Número o vacío"],
+    ["terreno_m2", "Metros cuadrados de terreno", "No", "Número o vacío"],
+    ["estatus_juridico", "Estatus jurídico", "Sí", VALID_JUDICIAL_STATUSES.join(", ")],
+    ["amenidades", "Lista separada por comas", "No", "Texto libre"],
+    ["destacada", "Mostrar en página de inicio", "No", "sí / no"],
+  ];
+  const wsInstructions = XLSX.utils.aoa_to_sheet(instructionsData);
+  wsInstructions["!cols"] = [{ wch: 25 }, { wch: 35 }, { wch: 12 }, { wch: 50 }];
+  XLSX.utils.book_append_sheet(wb, wsInstructions, "Instrucciones");
+
+  const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
+
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", "attachment; filename=template_propiedades.xlsx");
+  res.send(buf);
+});
+
+router.post("/admin/properties/batch", upload.single("file"), async (req, res): Promise<void> => {
+  if (!requireAdmin(req, res)) return;
+
+  const file = (req as any).file;
+  if (!file) {
+    res.status(400).json({ error: "No se envió ningún archivo" });
+    return;
+  }
+
+  let wb: XLSX.WorkBook;
+  try {
+    wb = XLSX.read(file.buffer, { type: "buffer" });
+  } catch {
+    res.status(400).json({ error: "No se pudo leer el archivo. Asegúrate de que sea un archivo .xlsx válido." });
+    return;
+  }
+
+  const sheetName = wb.SheetNames[0];
+  if (!sheetName) {
+    res.status(400).json({ error: "El archivo no contiene hojas de cálculo." });
+    return;
+  }
+
+  const rows: any[] = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+  if (rows.length === 0) {
+    res.status(400).json({ error: "El archivo está vacío. Agrega al menos una fila de datos." });
+    return;
+  }
+
+  const results: { row: number; status: "ok" | "error"; title?: string; error?: string }[] = [];
+  let created = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const rowNum = i + 2;
+
+    try {
+      const title = String(row.titulo || "").trim();
+      const description = String(row.descripcion || "").trim();
+      const propertyType = String(row.tipo_propiedad || "").trim().toLowerCase();
+      const state = String(row.estado || "").trim();
+      const city = String(row.ciudad || "").trim();
+      const address = String(row.direccion || "").trim();
+      const mapsUrl = String(row.enlace_google_maps || "").trim() || null;
+      const price = Number(row.precio);
+      const judicialStatus = String(row.estatus_juridico || "").trim().toLowerCase();
+
+      if (!title) throw new Error("Falta el título");
+      if (!description) throw new Error("Falta la descripción");
+      if (!VALID_PROPERTY_TYPES.includes(propertyType)) throw new Error(`Tipo de propiedad inválido: "${row.tipo_propiedad}". Valores: ${VALID_PROPERTY_TYPES.join(", ")}`);
+      if (!state) throw new Error("Falta el estado");
+      if (!city) throw new Error("Falta la ciudad");
+      if (!address) throw new Error("Falta la dirección");
+      if (isNaN(price) || price <= 0) throw new Error("El precio debe ser un número mayor a 0");
+      if (!VALID_JUDICIAL_STATUSES.includes(judicialStatus)) throw new Error(`Estatus jurídico inválido: "${row.estatus_juridico}". Valores: ${VALID_JUDICIAL_STATUSES.join(", ")}`);
+
+      const originalPrice = row.valor_comercial ? Number(row.valor_comercial) : null;
+      const discount = row.descuento_porcentaje ? Number(row.descuento_porcentaje) : null;
+      const bedrooms = row.recamaras !== "" ? Number(row.recamaras) : null;
+      const bathrooms = row.banos !== "" ? Number(row.banos) : null;
+      const parkingSpaces = row.estacionamientos !== "" ? Number(row.estacionamientos) : null;
+      const areaSqm = row.construccion_m2 !== "" ? Number(row.construccion_m2) : null;
+      const lotSizeSqm = row.terreno_m2 !== "" ? Number(row.terreno_m2) : null;
+
+      const amenitiesRaw = String(row.amenidades || "").trim();
+      const features = amenitiesRaw ? amenitiesRaw.split(",").map((s: string) => s.trim()).filter(Boolean) : [];
+
+      const featuredRaw = String(row.destacada || "").trim().toLowerCase();
+      const featured = featuredRaw === "sí" || featuredRaw === "si" || featuredRaw === "yes" || featuredRaw === "1" || featuredRaw === "true";
+
+      await db.insert(propertiesTable).values({
+        title,
+        description,
+        propertyType,
+        state,
+        city,
+        address,
+        mapsUrl,
+        price: String(price),
+        originalPrice: originalPrice != null ? String(originalPrice) : null,
+        discount: discount != null ? String(discount) : null,
+        bedrooms,
+        bathrooms,
+        parkingSpaces,
+        areaSqm: areaSqm != null ? String(areaSqm) : null,
+        lotSizeSqm: lotSizeSqm != null ? String(lotSizeSqm) : null,
+        judicialStatus,
+        images: [],
+        features,
+        featured,
+      });
+
+      results.push({ row: rowNum, status: "ok", title });
+      created++;
+    } catch (err: any) {
+      results.push({ row: rowNum, status: "error", title: String(row.titulo || ""), error: err.message });
+    }
+  }
+
+  res.json({ total: rows.length, created, errors: rows.length - created, results });
 });
 
 export default router;

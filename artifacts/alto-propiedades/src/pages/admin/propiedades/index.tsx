@@ -2,13 +2,13 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminListProperties, useAdminDeleteProperty, getAdminListPropertiesQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Plus, Edit, Trash2, MapPin } from "lucide-react";
+import { Plus, Edit, Trash2, MapPin, Upload, Download, FileSpreadsheet, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/format";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -21,10 +21,36 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
+
+interface BatchResult {
+  row: number;
+  status: "ok" | "error";
+  title?: string;
+  error?: string;
+}
+
+interface BatchResponse {
+  total: number;
+  created: number;
+  errors: number;
+  results: BatchResult[];
+}
 
 export default function AdminPropiedades() {
   const [page, setPage] = useState(1);
   const [propertyToDelete, setPropertyToDelete] = useState<number | null>(null);
+  const [batchDialogOpen, setBatchDialogOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [batchResult, setBatchResult] = useState<BatchResponse | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { data, isLoading } = useAdminListProperties({ page, limit: 10 });
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -43,6 +69,61 @@ export default function AdminPropiedades() {
     }
   });
 
+  const handleDownloadTemplate = async () => {
+    try {
+      const res = await fetch("/api/admin/properties/template", { credentials: "include" });
+      if (!res.ok) throw new Error("Error al descargar");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "template_propiedades.xlsx";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast({ title: "Error al descargar el template", variant: "destructive" });
+    }
+  };
+
+  const handleBatchUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setBatchResult(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/admin/properties/batch", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        toast({ title: data.error || "Error al procesar el archivo", variant: "destructive" });
+        return;
+      }
+
+      setBatchResult(data);
+      queryClient.invalidateQueries({ queryKey: getAdminListPropertiesQueryKey() });
+    } catch {
+      toast({ title: "Error al subir el archivo", variant: "destructive" });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const closeBatchDialog = () => {
+    setBatchDialogOpen(false);
+    setBatchResult(null);
+  };
+
   return (
     <AdminLayout>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
@@ -50,12 +131,18 @@ export default function AdminPropiedades() {
           <h1 className="text-3xl font-bold tracking-tight text-primary">Propiedades</h1>
           <p className="text-muted-foreground mt-1">Gestiona el catálogo de propiedades del sistema.</p>
         </div>
-        <Link href="/admin/propiedades/nueva">
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            Nueva Propiedad
+        <div className="flex gap-2">
+          <Button variant="outline" className="gap-2" onClick={() => setBatchDialogOpen(true)}>
+            <FileSpreadsheet className="h-4 w-4" />
+            Carga Masiva
           </Button>
-        </Link>
+          <Link href="/admin/propiedades/nueva">
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" />
+              Nueva Propiedad
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <div className="rounded-md border bg-card">
@@ -176,6 +263,131 @@ export default function AdminPropiedades() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={batchDialogOpen} onOpenChange={closeBatchDialog}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Carga Masiva de Propiedades</DialogTitle>
+            <DialogDescription>
+              Sube un archivo Excel (.xlsx) con los datos de las propiedades. Las imágenes se agregan después desde el editor.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6 py-2">
+            <Card className="border-dashed">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Download className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-sm">Template de ejemplo</p>
+                    <p className="text-xs text-muted-foreground">Descarga el archivo con las columnas correctas y ejemplos</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={handleDownloadTemplate}>
+                    Descargar
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {!batchResult && (
+              <div className="space-y-3">
+                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
+                  {uploading ? (
+                    <div className="flex flex-col items-center gap-2">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      <span className="text-sm text-muted-foreground">Procesando archivo...</span>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-2">
+                      <Upload className="h-8 w-8 text-muted-foreground" />
+                      <span className="text-sm font-medium">Seleccionar archivo .xlsx</span>
+                      <span className="text-xs text-muted-foreground">Máximo 10 MB</span>
+                    </div>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".xlsx,.xls"
+                    className="hidden"
+                    onChange={handleBatchUpload}
+                    disabled={uploading}
+                  />
+                </label>
+              </div>
+            )}
+
+            {batchResult && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  <Card>
+                    <CardContent className="p-3 text-center">
+                      <p className="text-2xl font-bold">{batchResult.total}</p>
+                      <p className="text-xs text-muted-foreground">Total filas</p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-3 text-center">
+                      <p className="text-2xl font-bold text-emerald-600">{batchResult.created}</p>
+                      <p className="text-xs text-muted-foreground">Creadas</p>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-3 text-center">
+                      <p className="text-2xl font-bold text-destructive">{batchResult.errors}</p>
+                      <p className="text-xs text-muted-foreground">Errores</p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {batchResult.errors > 0 && (
+                  <div className="max-h-48 overflow-y-auto rounded-md border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-16">Fila</TableHead>
+                          <TableHead>Título</TableHead>
+                          <TableHead>Error</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {batchResult.results
+                          .filter((r) => r.status === "error")
+                          .map((r, i) => (
+                            <TableRow key={i}>
+                              <TableCell className="font-mono text-sm">{r.row}</TableCell>
+                              <TableCell className="text-sm truncate max-w-[120px]">{r.title || "—"}</TableCell>
+                              <TableCell className="text-sm text-destructive">{r.error}</TableCell>
+                            </TableRow>
+                          ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+
+                {batchResult.created > 0 && batchResult.errors === 0 && (
+                  <div className="flex items-center gap-2 p-3 bg-emerald-50 text-emerald-700 rounded-lg text-sm">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    Todas las propiedades se cargaron exitosamente.
+                  </div>
+                )}
+
+                {batchResult.errors > 0 && batchResult.created > 0 && (
+                  <div className="flex items-center gap-2 p-3 bg-amber-50 text-amber-700 rounded-lg text-sm">
+                    <XCircle className="h-4 w-4 shrink-0" />
+                    Se crearon {batchResult.created} propiedades. Las filas con errores no se cargaron.
+                  </div>
+                )}
+
+                <Button variant="outline" className="w-full" onClick={closeBatchDialog}>
+                  Cerrar
+                </Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }

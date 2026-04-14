@@ -269,7 +269,7 @@ export default function PropertyDetail() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-6">
-                  <div className="bg-secondary/10 text-secondary-foreground p-4 rounded-lg mb-6 flex items-start gap-3">
+                  <div className="bg-primary/10 text-primary p-4 rounded-lg mb-6 flex items-start gap-3">
                     <Building className="h-5 w-5 shrink-0 mt-0.5" />
                     <p className="text-sm font-medium leading-relaxed">
                       Esta propiedad es un remate bancario. No se aceptan créditos hipotecarios. Operación de contado.

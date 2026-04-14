@@ -197,6 +197,18 @@ export default function AdminPropiedadesForm() {
     form.setValue("images", current.filter((_, i) => i !== index));
   };
 
+  const watchedPrice = form.watch("price");
+  const watchedOriginalPrice = form.watch("originalPrice");
+
+  useEffect(() => {
+    const p = Number(watchedPrice);
+    const op = Number(watchedOriginalPrice);
+    if (p > 0 && op > 0) {
+      const disc = Math.round((1 - p / op) * 100);
+      form.setValue("discount", disc > 0 ? disc : null);
+    }
+  }, [watchedPrice, watchedOriginalPrice, form]);
+
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   if (isEditing && isLoadingProperty) {
@@ -355,7 +367,7 @@ export default function AdminPropiedadesForm() {
                   <FormItem><FormLabel>Valor Comercial (Opcional)</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="discount" render={({ field }) => (
-                  <FormItem><FormLabel>% Descuento (Opcional)</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>% Descuento</FormLabel><FormControl><Input type="number" value={field.value || ""} readOnly className="bg-muted" /></FormControl><p className="text-xs text-muted-foreground">Se calcula automáticamente</p><FormMessage /></FormItem>
                 )}/>
                 
                 <FormField control={form.control} name="bedrooms" render={({ field }) => (

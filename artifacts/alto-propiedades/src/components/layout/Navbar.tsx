@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Building2, Menu, Phone } from "lucide-react";
+import { Menu, Phone } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
@@ -16,9 +16,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl border-b border-border/40">
       <div className="container mx-auto px-4 md:px-6 flex h-18 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Building2 className="h-6 w-6 text-secondary" />
-          <span className="text-xl font-serif font-bold text-primary tracking-tight">Alto Propiedades</span>
+        <Link href="/" className="flex items-center">
+          <img src="/logo.png" alt="Alto Propiedades" className="h-8" />
         </Link>
 
         <nav className="hidden md:flex items-center gap-8">

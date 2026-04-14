@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Building2, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
@@ -7,9 +7,8 @@ export function Footer() {
       <div className="container mx-auto px-4 md:px-6 py-16 md:py-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
           <div>
-            <div className="flex items-center gap-2.5 mb-5">
-              <Building2 className="h-6 w-6 text-secondary" />
-              <span className="text-xl font-serif font-bold text-white tracking-tight">Alto Propiedades</span>
+            <div className="mb-5">
+              <img src="/logo.png" alt="Alto Propiedades" className="h-8 brightness-0 invert" />
             </div>
             <p className="text-primary-foreground/60 max-w-xs font-light leading-relaxed">
               Especialistas en remates bancarios y oportunidades de inversión inmobiliaria en todo México.

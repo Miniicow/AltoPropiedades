@@ -268,7 +268,7 @@ export default function PropertyDetail() {
                         <span className="line-through text-muted-foreground">
                           Valor comercial: {formatCurrency(property.originalPrice)}
                         </span>
-                        <Badge variant="destructive" className="font-bold">
+                        <Badge className="font-bold bg-emerald-600 text-white hover:bg-emerald-600">
                           Ahorras {property.discount}%
                         </Badge>
                       </div>

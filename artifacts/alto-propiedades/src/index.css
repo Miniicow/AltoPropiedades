@@ -121,7 +121,7 @@
   --sidebar-ring: 42 100% 56%;
 
   --app-font-sans: 'Noto Sans', system-ui, sans-serif;
-  --app-font-serif: 'Playfair Display', Georgia, serif;
+  --app-font-serif: 'Noto Sans', system-ui, sans-serif;
   --app-font-mono: 'JetBrains Mono', Menlo, monospace;
   --radius: 0.625rem;
 

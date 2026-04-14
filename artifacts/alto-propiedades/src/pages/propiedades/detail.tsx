@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Bed, Bath, Maximize, CheckCircle2, ChevronLeft, Building, ArrowRight } from "lucide-react";
+import { MapPin, Bed, Bath, Maximize, CheckCircle2, ChevronLeft, ChevronRight, Building, ArrowRight, X } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import useEmblaCarousel from "embla-carousel-react";
+import { useState, useCallback, useEffect } from "react";
 
 const leadSchema = z.object({
   name: z.string().min(2, "Nombre requerido"),
@@ -74,7 +75,24 @@ export default function PropertyDetail() {
     });
   }
 
-  const [emblaRef] = useEmblaCarousel({ loop: true });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSelect = () => setSelectedImage(emblaApi.selectedScrollSnap());
+    emblaApi.on("select", onSelect);
+    return () => { emblaApi.off("select", onSelect); };
+  }, [emblaApi]);
+
+  const scrollTo = useCallback((index: number) => {
+    emblaApi?.scrollTo(index);
+    setSelectedImage(index);
+  }, [emblaApi]);
 
   if (isLoading) {
     return (
@@ -152,18 +170,34 @@ export default function PropertyDetail() {
             {/* Gallery */}
             <div className="rounded-xl overflow-hidden bg-card border">
               {property.images && property.images.length > 0 ? (
-                <div className="overflow-hidden" ref={emblaRef}>
-                  <div className="flex">
-                    {property.images.map((img, i) => (
-                      <div className="flex-[0_0_100%] min-w-0" key={i}>
-                         <img 
-                          src={`/api/storage${img}`} 
-                          alt={`Imagen ${i+1}`} 
-                          className="w-full aspect-[16/9] object-cover"
-                        />
-                      </div>
-                    ))}
+                <div className="relative">
+                  <div className="overflow-hidden" ref={emblaRef}>
+                    <div className="flex">
+                      {property.images.map((img, i) => (
+                        <div className="flex-[0_0_100%] min-w-0" key={i}>
+                          <img 
+                            src={`/api/storage${img}`} 
+                            alt={`Imagen ${i+1}`} 
+                            className="w-full aspect-[16/9] object-cover cursor-pointer"
+                            onClick={() => setLightboxOpen(true)}
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
+                  {property.images.length > 1 && (
+                    <>
+                      <button onClick={scrollPrev} className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors z-10">
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+                      <button onClick={scrollNext} className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-2 transition-colors z-10">
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/50 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm">
+                        {selectedImage + 1} / {property.images.length}
+                      </div>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="aspect-[16/9] flex items-center justify-center bg-muted">
@@ -171,6 +205,51 @@ export default function PropertyDetail() {
                 </div>
               )}
             </div>
+
+            {/* Thumbnails */}
+            {property.images && property.images.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-2 -mt-4">
+                {property.images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => scrollTo(i)}
+                    className={`flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${i === selectedImage ? "border-secondary ring-1 ring-secondary/50 opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`}
+                  >
+                    <img src={`/api/storage${img}`} alt={`Miniatura ${i+1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Lightbox */}
+            {lightboxOpen && property.images && property.images.length > 0 && (
+              <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center" onClick={() => setLightboxOpen(false)}>
+                <button onClick={() => setLightboxOpen(false)} className="absolute top-4 right-4 text-white/80 hover:text-white z-50">
+                  <X className="h-8 w-8" />
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); setSelectedImage(prev => prev <= 0 ? property.images!.length - 1 : prev - 1); }}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-3 transition-colors z-50"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); setSelectedImage(prev => prev >= property.images!.length - 1 ? 0 : prev + 1); }}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white rounded-full p-3 transition-colors z-50"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+                <img
+                  src={`/api/storage${property.images[selectedImage]}`}
+                  alt={`Imagen ${selectedImage + 1}`}
+                  className="max-h-[85vh] max-w-[90vw] object-contain"
+                  onClick={(e) => e.stopPropagation()}
+                />
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/80 text-sm">
+                  {selectedImage + 1} / {property.images.length}
+                </div>
+              </div>
+            )}
 
             {/* Details Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 bg-card border rounded-xl">

@@ -1,28 +1,80 @@
 import { Property } from "@workspace/api-client-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Bed, Bath, Maximize, TrendingDown } from "lucide-react";
+import { MapPin, Bed, Bath, Maximize, TrendingDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
 import { formatCurrency } from "@/lib/format";
+import { useState, useCallback } from "react";
 
 interface PropertyCardProps {
   property: Property;
 }
 
 export function PropertyCard({ property }: PropertyCardProps) {
-  const imageUrl = property.images?.[0] ? `/api/storage${property.images[0]}` : "https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+  const images = property.images && property.images.length > 0
+    ? property.images.map(img => `/api/storage${img}`)
+    : ["https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"];
+  
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const hasMultiple = images.length > 1;
+
+  const goTo = useCallback((e: React.MouseEvent, direction: "prev" | "next") => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentIndex(prev => {
+      if (direction === "next") return prev >= images.length - 1 ? 0 : prev + 1;
+      return prev <= 0 ? images.length - 1 : prev - 1;
+    });
+  }, [images.length]);
+
+  const goToDot = useCallback((e: React.MouseEvent, index: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCurrentIndex(index);
+  }, []);
 
   return (
     <Link href={`/propiedades/${property.id}`}>
       <Card className="overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-500 border-border/40 bg-card h-full flex flex-col rounded-2xl">
         <div className="relative aspect-[4/3] overflow-hidden">
           <img
-            src={imageUrl}
+            src={images[currentIndex]}
             alt={property.title}
             className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          
+          {hasMultiple && (
+            <>
+              <button
+                onClick={(e) => goTo(e, "prev")}
+                className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                onClick={(e) => goTo(e, "next")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                {images.length <= 5 ? images.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={(e) => goToDot(e, i)}
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${i === currentIndex ? "bg-white scale-110" : "bg-white/50 hover:bg-white/80"}`}
+                  />
+                )) : (
+                  <span className="text-white text-xs bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-sm">
+                    {currentIndex + 1} / {images.length}
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+
           <div className="absolute top-3 left-3 flex flex-col gap-2">
             <Badge className="bg-secondary/95 text-secondary-foreground hover:bg-secondary backdrop-blur-sm shadow-sm font-medium text-xs rounded-full px-3">
               {JUDICIAL_STATUSES[property.judicialStatus]}

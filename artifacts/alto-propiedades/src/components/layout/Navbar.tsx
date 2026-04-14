@@ -32,7 +32,7 @@ export function Navbar() {
               {item.name}
             </Link>
           ))}
-          <a href="tel:+525512345678">
+          <a href="https://wa.me/525585338747" target="_blank" rel="noopener noreferrer">
             <Button variant="default" className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 rounded-full px-6 h-10">
               <Phone className="h-4 w-4" />
               Contáctanos
@@ -62,7 +62,7 @@ export function Navbar() {
                 </Link>
               ))}
               <div className="mt-4">
-                <a href="tel:+525512345678" onClick={() => setIsOpen(false)}>
+                <a href="https://wa.me/525585338747" target="_blank" rel="noopener noreferrer" onClick={() => setIsOpen(false)}>
                   <Button className="w-full gap-2 rounded-full">
                     <Phone className="h-4 w-4" />
                     Contáctanos

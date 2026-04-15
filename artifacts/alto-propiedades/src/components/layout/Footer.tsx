@@ -1,11 +1,10 @@
 import { Link } from "wouter";
-import { Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
     <footer className="bg-primary text-primary-foreground">
       <div className="container mx-auto px-4 md:px-6 py-16 md:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16">
           <div>
             <div className="mb-5">
               <img src="/logo.png" alt="Alto Propiedades" className="h-8 brightness-0 invert" />
@@ -27,26 +26,6 @@ export function Footer() {
                 <Link href="/propiedades" className="text-primary-foreground/70 hover:text-white transition-colors font-light">
                   Catálogo de Propiedades
                 </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/40 mb-6">Contacto</h3>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <MapPin className="h-4 w-4 text-secondary shrink-0 mt-0.5" />
-                <span className="text-primary-foreground/70 font-light text-sm">
-                  Paseo de la Reforma 250, Juárez, Cuauhtémoc, 06600 Ciudad de México, CDMX
-                </span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone className="h-4 w-4 text-secondary shrink-0" />
-                <span className="text-primary-foreground/70 font-light text-sm">+52 (55) 1234-5678</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail className="h-4 w-4 text-secondary shrink-0" />
-                <span className="text-primary-foreground/70 font-light text-sm">contacto@altopropiedades.mx</span>
               </li>
             </ul>
           </div>

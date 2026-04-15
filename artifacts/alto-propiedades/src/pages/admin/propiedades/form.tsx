@@ -18,6 +18,7 @@ import { X, Upload, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const propertySchema = z.object({
+  propertyCode: z.string().min(1, "ID de propiedad requerido"),
   title: z.string().min(5, "Título requerido"),
   description: z.string().min(10, "Descripción requerida"),
   propertyType: z.nativeEnum(CreatePropertyBodyPropertyType),
@@ -79,6 +80,7 @@ export default function AdminPropiedadesForm() {
   const form = useForm<z.infer<typeof propertySchema>>({
     resolver: zodResolver(propertySchema),
     defaultValues: {
+      propertyCode: "",
       title: "",
       description: "",
       propertyType: CreatePropertyBodyPropertyType.casa,
@@ -259,6 +261,18 @@ export default function AdminPropiedadesForm() {
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="propertyCode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ID Propiedad</FormLabel>
+                      <FormControl><Input placeholder="Ej: AP-001" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div />
                 <FormField
                   control={form.control}
                   name="title"

@@ -33,15 +33,6 @@ function hashPassword(password: string): string {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
 
-function generatePropertyCode(): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let code = "AP-";
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-}
-
 function formatProperty(p: typeof propertiesTable.$inferSelect) {
   return {
     id: p.id,
@@ -179,7 +170,7 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
   const [property] = await db
     .insert(propertiesTable)
     .values({
-      propertyCode: generatePropertyCode(),
+      propertyCode: data.propertyCode,
       title: data.title,
       description: data.description,
       propertyType: data.propertyType,
@@ -227,6 +218,7 @@ router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
   const data = parsed.data;
   const updateData: Record<string, any> = {};
 
+  if (data.propertyCode !== undefined) updateData.propertyCode = data.propertyCode;
   if (data.title !== undefined) updateData.title = data.title;
   if (data.description !== undefined) updateData.description = data.description;
   if (data.propertyType !== undefined) updateData.propertyType = data.propertyType;
@@ -360,6 +352,7 @@ router.delete("/admin/leads/:id", async (req, res): Promise<void> => {
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
 const TEMPLATE_COLUMNS = [
+  "id_propiedad",
   "titulo",
   "descripcion",
   "tipo_propiedad",
@@ -396,6 +389,7 @@ router.get("/admin/properties/template", async (req, res): Promise<void> => {
   }));
 
   ws.addRow({
+    id_propiedad: "AP-001",
     titulo: "Casa en Polanco",
     descripcion: "Hermosa casa de 3 pisos con jardín",
     tipo_propiedad: "casa",
@@ -417,6 +411,7 @@ router.get("/admin/properties/template", async (req, res): Promise<void> => {
   });
 
   ws.addRow({
+    id_propiedad: "AP-002",
     titulo: "Departamento en Reforma",
     descripcion: "Departamento con vista panorámica",
     tipo_propiedad: "departamento",
@@ -447,6 +442,7 @@ router.get("/admin/properties/template", async (req, res): Promise<void> => {
 
   const instructionsData = [
     ["Campo", "Descripción", "Requerido", "Valores permitidos"],
+    ["id_propiedad", "Identificador único de la propiedad", "Sí", "Texto libre (debe ser único)"],
     ["titulo", "Nombre de la propiedad", "Sí", "Texto libre"],
     ["descripcion", "Descripción completa", "Sí", "Texto libre"],
     ["tipo_propiedad", "Tipo de inmueble", "Sí", VALID_PROPERTY_TYPES.join(", ")],
@@ -556,6 +552,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
     const rowNum = i + 2;
 
     try {
+      const propertyCode = toText(row.id_propiedad);
       const title = toText(row.titulo);
       const description = toText(row.descripcion);
       const propertyType = toText(row.tipo_propiedad).toLowerCase();
@@ -566,6 +563,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       const price = toNumber(row.precio);
       const judicialStatus = toText(row.estatus_juridico).toLowerCase();
 
+      if (!propertyCode) throw new Error("Falta el ID de propiedad (id_propiedad)");
       if (!title) throw new Error("Falta el título");
       if (!description) throw new Error("Falta la descripción");
       if (!VALID_PROPERTY_TYPES.includes(propertyType)) throw new Error(`Tipo de propiedad inválido: "${row.tipo_propiedad}". Valores: ${VALID_PROPERTY_TYPES.join(", ")}`);
@@ -591,7 +589,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       const featured = featuredRaw === "sí" || featuredRaw === "si" || featuredRaw === "yes" || featuredRaw === "1" || featuredRaw === "true";
 
       await db.insert(propertiesTable).values({
-        propertyCode: generatePropertyCode(),
+        propertyCode,
         title,
         description,
         propertyType,

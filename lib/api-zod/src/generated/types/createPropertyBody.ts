@@ -9,6 +9,7 @@ import type { CreatePropertyBodyJudicialStatus } from "./createPropertyBodyJudic
 import type { CreatePropertyBodyPropertyType } from "./createPropertyBodyPropertyType";
 
 export interface CreatePropertyBody {
+  propertyCode: string;
   title: string;
   description: string;
   propertyType: CreatePropertyBodyPropertyType;

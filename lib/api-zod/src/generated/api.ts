@@ -317,6 +317,7 @@ export const AdminListPropertiesResponse = zod.object({
  * @summary Create a new property
  */
 export const AdminCreatePropertyBody = zod.object({
+  propertyCode: zod.string(),
   title: zod.string(),
   description: zod.string(),
   propertyType: zod.enum([
@@ -360,6 +361,7 @@ export const AdminUpdatePropertyParams = zod.object({
 });
 
 export const AdminUpdatePropertyBody = zod.object({
+  propertyCode: zod.string().optional(),
   title: zod.string().optional(),
   description: zod.string().optional(),
   propertyType: zod

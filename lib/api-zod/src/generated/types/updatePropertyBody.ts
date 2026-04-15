@@ -9,6 +9,7 @@ import type { UpdatePropertyBodyJudicialStatus } from "./updatePropertyBodyJudic
 import type { UpdatePropertyBodyPropertyType } from "./updatePropertyBodyPropertyType";
 
 export interface UpdatePropertyBody {
+  propertyCode?: string;
   title?: string;
   description?: string;
   propertyType?: UpdatePropertyBodyPropertyType;

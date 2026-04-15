@@ -122,6 +122,7 @@ export const CreatePropertyBodyJudicialStatus = {
 } as const;
 
 export interface CreatePropertyBody {
+  propertyCode: string;
   title: string;
   description: string;
   propertyType: CreatePropertyBodyPropertyType;
@@ -178,6 +179,7 @@ export const UpdatePropertyBodyJudicialStatus = {
 } as const;
 
 export interface UpdatePropertyBody {
+  propertyCode?: string;
   title?: string;
   description?: string;
   propertyType?: UpdatePropertyBodyPropertyType;

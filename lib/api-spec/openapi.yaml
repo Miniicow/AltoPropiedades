@@ -649,6 +649,7 @@ components:
     CreatePropertyBody:
       type: object
       required:
+        - propertyCode
         - title
         - description
         - propertyType
@@ -658,6 +659,8 @@ components:
         - price
         - judicialStatus
       properties:
+        propertyCode:
+          type: string
         title:
           type: string
         description:
@@ -710,6 +713,8 @@ components:
     UpdatePropertyBody:
       type: object
       properties:
+        propertyCode:
+          type: string
         title:
           type: string
         description:

@@ -17,6 +17,48 @@ import { Card, CardContent } from "@/components/ui/card";
 import { X, Upload, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
+function CurrencyInput({ value, onChange, placeholder }: { value: number | null | undefined; onChange: (v: number | null) => void; placeholder?: string }) {
+  const formatNum = (n: number) => n.toLocaleString("en-US");
+  const [display, setDisplay] = useState(() => {
+    if (value != null && value !== 0) return formatNum(value);
+    return "";
+  });
+
+  useEffect(() => {
+    if (value == null || value === 0) {
+      setDisplay("");
+      return;
+    }
+    const digits = display.replace(/\D/g, "");
+    if (Number(digits) !== value) {
+      setDisplay(formatNum(value));
+    }
+  }, [value]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const digits = e.target.value.replace(/\D/g, "");
+    if (digits === "") {
+      setDisplay("");
+      onChange(null);
+      return;
+    }
+    const num = Number(digits);
+    setDisplay(digits);
+    onChange(num);
+  };
+
+  const handleBlur = () => {
+    const digits = display.replace(/\D/g, "");
+    if (digits === "") {
+      setDisplay("");
+      return;
+    }
+    setDisplay(formatNum(Number(digits)));
+  };
+
+  return <Input value={display} onChange={handleChange} onBlur={handleBlur} placeholder={placeholder} inputMode="numeric" />;
+}
+
 const propertySchema = z.object({
   propertyCode: z.string().min(1, "ID de propiedad requerido"),
   title: z.string().min(5, "Título requerido"),
@@ -376,10 +418,10 @@ export default function AdminPropiedadesForm() {
               </div>
               <div className="grid gap-6 md:grid-cols-3">
                 <FormField control={form.control} name="price" render={({ field }) => (
-                  <FormItem><FormLabel>Precio de Venta</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Precio de Venta</FormLabel><FormControl><CurrencyInput value={field.value} onChange={(v) => field.onChange(v ?? 0)} placeholder="Ej: 2,500,000" /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="originalPrice" render={({ field }) => (
-                  <FormItem><FormLabel>Valor Comercial (Opcional)</FormLabel><FormControl><Input type="number" value={field.value || ""} onChange={field.onChange} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Valor Comercial (Opcional)</FormLabel><FormControl><CurrencyInput value={field.value} onChange={field.onChange} placeholder="Ej: 3,500,000" /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="discount" render={({ field }) => (
                   <FormItem><FormLabel>% Descuento</FormLabel><FormControl><Input type="number" value={field.value || ""} readOnly className="bg-muted" /></FormControl><p className="text-xs text-muted-foreground">Se calcula automáticamente</p><FormMessage /></FormItem>

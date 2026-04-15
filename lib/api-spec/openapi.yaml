@@ -513,6 +513,7 @@ components:
       type: object
       required:
         - id
+        - propertyCode
         - title
         - description
         - propertyType
@@ -528,6 +529,8 @@ components:
       properties:
         id:
           type: integer
+        propertyCode:
+          type: string
         title:
           type: string
         description:

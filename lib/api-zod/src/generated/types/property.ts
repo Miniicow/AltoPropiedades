@@ -10,6 +10,7 @@ import type { PropertyPropertyType } from "./propertyPropertyType";
 
 export interface Property {
   id: number;
+  propertyCode: string;
   title: string;
   description: string;
   propertyType: PropertyPropertyType;

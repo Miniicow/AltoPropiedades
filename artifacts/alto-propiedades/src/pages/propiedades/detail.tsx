@@ -407,11 +407,12 @@ export default function PropertyDetail() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-6">
-                  <div className="bg-primary/10 text-primary p-4 rounded-lg mb-6 flex items-start gap-3">
-                    <Building className="h-5 w-5 shrink-0 mt-0.5" />
-                    <p className="text-sm font-medium leading-relaxed">
-                      Esta propiedad es un remate bancario. No se aceptan créditos hipotecarios. Operación de contado.
-                    </p>
+                  <div className="bg-primary/10 text-primary p-4 rounded-lg mb-6 flex items-center gap-3">
+                    <Building className="h-5 w-5 shrink-0" />
+                    <div className="text-sm font-medium">
+                      <span className="text-muted-foreground">ID Propiedad:</span>{" "}
+                      <span className="font-bold tracking-wide">{property.propertyCode}</span>
+                    </div>
                   </div>
 
                   <h3 className="font-bold mb-4">Solicitar Información</h3>

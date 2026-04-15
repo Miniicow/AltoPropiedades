@@ -47,6 +47,7 @@ export const ListPropertiesResponse = zod.object({
   properties: zod.array(
     zod.object({
       id: zod.number(),
+      propertyCode: zod.string(),
       title: zod.string(),
       description: zod.string(),
       propertyType: zod.enum([
@@ -98,6 +99,7 @@ export const GetPropertyParams = zod.object({
 
 export const GetPropertyResponse = zod.object({
   id: zod.number(),
+  propertyCode: zod.string(),
   title: zod.string(),
   description: zod.string(),
   propertyType: zod.enum([
@@ -165,6 +167,7 @@ export const GetPropertiesSummaryResponse = zod.object({
  */
 export const GetFeaturedPropertiesResponseItem = zod.object({
   id: zod.number(),
+  propertyCode: zod.string(),
   title: zod.string(),
   description: zod.string(),
   propertyType: zod.enum([
@@ -267,6 +270,7 @@ export const AdminListPropertiesResponse = zod.object({
   properties: zod.array(
     zod.object({
       id: zod.number(),
+      propertyCode: zod.string(),
       title: zod.string(),
       description: zod.string(),
       propertyType: zod.enum([
@@ -392,6 +396,7 @@ export const AdminUpdatePropertyBody = zod.object({
 
 export const AdminUpdatePropertyResponse = zod.object({
   id: zod.number(),
+  propertyCode: zod.string(),
   title: zod.string(),
   description: zod.string(),
   propertyType: zod.enum([

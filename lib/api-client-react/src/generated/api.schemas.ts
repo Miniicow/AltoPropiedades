@@ -33,6 +33,7 @@ export const PropertyJudicialStatus = {
 
 export interface Property {
   id: number;
+  propertyCode: string;
   title: string;
   description: string;
   propertyType: PropertyPropertyType;

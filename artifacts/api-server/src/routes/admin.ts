@@ -33,9 +33,19 @@ function hashPassword(password: string): string {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
 
+function generatePropertyCode(): string {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let code = "AP-";
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
 function formatProperty(p: typeof propertiesTable.$inferSelect) {
   return {
     id: p.id,
+    propertyCode: p.propertyCode,
     title: p.title,
     description: p.description,
     propertyType: p.propertyType,
@@ -169,6 +179,7 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
   const [property] = await db
     .insert(propertiesTable)
     .values({
+      propertyCode: generatePropertyCode(),
       title: data.title,
       description: data.description,
       propertyType: data.propertyType,
@@ -580,6 +591,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       const featured = featuredRaw === "sí" || featuredRaw === "si" || featuredRaw === "yes" || featuredRaw === "1" || featuredRaw === "true";
 
       await db.insert(propertiesTable).values({
+        propertyCode: generatePropertyCode(),
         title,
         description,
         propertyType,

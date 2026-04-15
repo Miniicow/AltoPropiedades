@@ -16,6 +16,7 @@ const router: IRouter = Router();
 function formatProperty(p: typeof propertiesTable.$inferSelect) {
   return {
     id: p.id,
+    propertyCode: p.propertyCode,
     title: p.title,
     description: p.description,
     propertyType: p.propertyType,

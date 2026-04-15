@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 
 export const propertiesTable = pgTable("properties", {
   id: serial("id").primaryKey(),
+  propertyCode: text("property_code").notNull().unique(),
   title: text("title").notNull(),
   description: text("description").notNull(),
   propertyType: text("property_type").notNull(),
@@ -31,6 +32,7 @@ export const propertiesTable = pgTable("properties", {
 
 export const insertPropertySchema = createInsertSchema(propertiesTable).omit({
   id: true,
+  propertyCode: true,
   createdAt: true,
   updatedAt: true,
 });

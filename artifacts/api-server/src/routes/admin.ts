@@ -176,8 +176,8 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
       city: data.city,
       address: data.address,
       price: String(data.price),
-      originalPrice: data.originalPrice != null ? String(data.originalPrice) : null,
-      discount: data.discount != null ? String(data.discount) : null,
+      originalPrice: data.originalPrice ? String(data.originalPrice) : null,
+      discount: data.discount ? String(data.discount) : null,
       bedrooms: data.bedrooms ?? null,
       bathrooms: data.bathrooms ?? null,
       parkingSpaces: data.parkingSpaces ?? null,
@@ -223,7 +223,7 @@ router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
   if (data.city !== undefined) updateData.city = data.city;
   if (data.address !== undefined) updateData.address = data.address;
   if (data.price !== undefined) updateData.price = String(data.price);
-  if (data.originalPrice !== undefined) updateData.originalPrice = data.originalPrice != null ? String(data.originalPrice) : null;
+  if (data.originalPrice !== undefined) updateData.originalPrice = data.originalPrice ? String(data.originalPrice) : null;
   if (data.discount !== undefined) updateData.discount = data.discount != null ? String(data.discount) : null;
   if (data.bedrooms !== undefined) updateData.bedrooms = data.bedrooms;
   if (data.bathrooms !== undefined) updateData.bathrooms = data.bathrooms;

@@ -17,7 +17,40 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import useEmblaCarousel from "embla-carousel-react";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
+
+function extractMapQuery(mapsUrl: string): string | null {
+  try {
+    const coordsFromAt = mapsUrl.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+    if (coordsFromAt) {
+      return `${coordsFromAt[1]},${coordsFromAt[2]}`;
+    }
+
+    const coordsFromQ = mapsUrl.match(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/);
+    if (coordsFromQ) {
+      return `${coordsFromQ[1]},${coordsFromQ[2]}`;
+    }
+
+    const urlObj = new URL(mapsUrl);
+
+    const qParam = urlObj.searchParams.get("q");
+    if (qParam && qParam.trim()) {
+      return qParam.trim();
+    }
+
+    const placeMatch = mapsUrl.match(/\/maps\/place\/([^/@]+)/);
+    if (placeMatch) {
+      return decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
+    }
+
+    const searchMatch = mapsUrl.match(/\/maps\/search\/([^/]+)/);
+    if (searchMatch) {
+      return decodeURIComponent(searchMatch[1].replace(/\+/g, " "));
+    }
+  } catch {
+  }
+  return null;
+}
 
 const leadSchema = z.object({
   name: z.string().min(2, "Nombre requerido"),
@@ -25,6 +58,42 @@ const leadSchema = z.object({
   phone: z.string().min(10, "Teléfono de 10 dígitos").max(15, "Teléfono muy largo"),
   message: z.string().min(10, "Mensaje muy corto"),
 });
+
+function MapEmbed({ property }: { property: { mapsUrl?: string | null; address: string; city: string; state: string } }) {
+  const embedSrc = useMemo(() => {
+    if (property.mapsUrl) {
+      if (property.mapsUrl.includes("/embed")) {
+        return property.mapsUrl;
+      }
+      const extracted = extractMapQuery(property.mapsUrl);
+      if (extracted) {
+        return `https://maps.google.com/maps?q=${encodeURIComponent(extracted)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      }
+    }
+    return `https://maps.google.com/maps?q=${encodeURIComponent(`${property.address}, ${property.city}, ${property.state}, México`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+  }, [property.mapsUrl, property.address, property.city, property.state]);
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold mb-4">Ubicación</h2>
+      <div className="rounded-xl border overflow-hidden">
+        <iframe
+          width="100%"
+          height="350"
+          style={{ border: 0 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          src={embedSrc}
+          allowFullScreen
+        />
+      </div>
+      <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
+        <MapPin className="h-4 w-4" />
+        <span>{property.address}, {property.city}, {property.state}</span>
+      </div>
+    </div>
+  );
+}
 
 export default function PropertyDetail() {
   const { id } = useParams<{ id: string }>();
@@ -309,36 +378,7 @@ export default function PropertyDetail() {
             )}
 
             {/* Google Maps Embed */}
-            <div>
-               <h2 className="text-2xl font-bold mb-4">Ubicación</h2>
-               <div className="rounded-xl border overflow-hidden">
-                 {property.mapsUrl ? (
-                   <iframe
-                     width="100%"
-                     height="350"
-                     style={{ border: 0 }}
-                     loading="lazy"
-                     referrerPolicy="no-referrer-when-downgrade"
-                     src={property.mapsUrl.includes("/embed") ? property.mapsUrl : `https://maps.google.com/maps?q=${encodeURIComponent(property.mapsUrl)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                     allowFullScreen
-                   />
-                 ) : (
-                   <iframe
-                     width="100%"
-                     height="350"
-                     style={{ border: 0 }}
-                     loading="lazy"
-                     referrerPolicy="no-referrer-when-downgrade"
-                     src={`https://maps.google.com/maps?q=${encodeURIComponent(`${property.address}, ${property.city}, ${property.state}, México`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                     allowFullScreen
-                   />
-                 )}
-               </div>
-               <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
-                 <MapPin className="h-4 w-4" />
-                 <span>{property.address}, {property.city}, {property.state}</span>
-               </div>
-            </div>
+            <MapEmbed property={property} />
 
           </div>
 

@@ -182,7 +182,8 @@ export default function AdminPropiedadesForm() {
   const addFeature = () => {
     if (featureInput.trim()) {
       const current = form.getValues("features");
-      form.setValue("features", [...current, featureInput.trim()]);
+      const newFeatures = featureInput.split(",").map((s) => s.trim()).filter(Boolean);
+      form.setValue("features", [...current, ...newFeatures]);
       setFeatureInput("");
     }
   };

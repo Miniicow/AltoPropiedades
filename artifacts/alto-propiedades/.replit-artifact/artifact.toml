@@ -29,3 +29,23 @@ to = "/index.html"
 [services.env]
 PORT = "19342"
 BASE_PATH = "/"
+
+[[services.production.responseHeaders]]
+path = "/*"
+name = "X-Frame-Options"
+value = "SAMEORIGIN"
+
+[[services.production.responseHeaders]]
+path = "/*"
+name = "Content-Security-Policy"
+value = "frame-ancestors 'self'"
+
+[[services.production.responseHeaders]]
+path = "/*"
+name = "X-Content-Type-Options"
+value = "nosniff"
+
+[[services.production.responseHeaders]]
+path = "/*"
+name = "Referrer-Policy"
+value = "strict-origin-when-cross-origin"

@@ -163,3 +163,17 @@ overrides:
   # Security updates from security scan
   lodash: "^4.18.0"
   path-to-regexp: "^8.4.0"
+  # Fix GHSA-q3j6-qgpj-74h6 and GHSA-v39h-62p7-jpjc (path traversal / host confusion)
+  fast-uri: "3.1.2"
+  # Fix GHSA-48c2-rrv3-qjmp (Stack Overflow via deeply nested YAML)
+  yaml: "2.9.0"
+  # Fix GHSA-5wm8-gmm8-39j9 (attribute injection via unquoted values)
+  fast-xml-builder: "1.2.0"
+  # Fix GHSA-f886-m6hf-6m8v (ReDoS / memory exhaustion)
+  brace-expansion: "5.0.6"
+  # Fix GHSA-gh4j-gqv2-49f6 (XML comment/CDATA injection)
+  fast-xml-parser: "5.8.0"
+  # Fix GHSA-qx2v-qp2m-jg93 (XSS via unescaped </style>)
+  postcss: "8.5.14"
+  # Fix GHSA-vpq2-c234-7xj6 (incorrect control flow scoping)
+  "@tootallnate/once": "3.0.1"

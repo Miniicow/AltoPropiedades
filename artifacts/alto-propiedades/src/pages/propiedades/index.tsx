@@ -105,7 +105,7 @@ export default function Propiedades() {
     <Layout>
       <div className="bg-muted/50 py-10 border-b border-border/30">
         <div className="container mx-auto px-4 md:px-6">
-          <span className="text-xs tracking-[0.25em] text-secondary font-semibold">Catálogo</span>
+          <span className="text-xs tracking-[0.25em] text-primary font-semibold">Catálogo</span>
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-2">Propiedades Disponibles</h1>
           <p className="text-muted-foreground mt-2 font-light">Encuentra la oportunidad de inversión ideal para ti.</p>
         </div>

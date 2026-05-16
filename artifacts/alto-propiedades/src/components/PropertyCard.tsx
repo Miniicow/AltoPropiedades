@@ -147,7 +147,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
                     <span className="text-xl font-bold text-foreground">
                       {formatCurrency(property.price)}
                     </span>
-                    <Badge className="text-[10px] px-1.5 py-0 h-5 flex items-center gap-0.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-600">
+                    <Badge className="text-[10px] px-1.5 py-0 h-5 flex items-center gap-0.5 rounded-full bg-emerald-700 text-white hover:bg-emerald-700">
                       <TrendingDown className="h-3 w-3" />
                       -{property.discount}%
                     </Badge>

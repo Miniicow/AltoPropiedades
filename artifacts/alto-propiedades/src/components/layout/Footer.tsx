@@ -15,7 +15,7 @@ export function Footer() {
           </div>
           
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/40 mb-6">Enlaces</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/75 mb-6">Enlaces</h3>
             <ul className="space-y-3">
               <li>
                 <Link href="/" className="text-primary-foreground/70 hover:text-white transition-colors font-light">
@@ -31,7 +31,7 @@ export function Footer() {
           </div>
         </div>
         
-        <div className="border-t border-primary-foreground/10 mt-14 pt-8 text-center text-primary-foreground/40 text-xs tracking-wide">
+        <div className="border-t border-primary-foreground/10 mt-14 pt-8 text-center text-primary-foreground/70 text-xs tracking-wide">
           <p>&copy; {new Date().getFullYear()} Alto Propiedades. Todos los derechos reservados.</p>
         </div>
       </div>

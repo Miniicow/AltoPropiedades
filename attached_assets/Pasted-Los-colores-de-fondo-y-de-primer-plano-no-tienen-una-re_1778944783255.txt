@@ -1,0 +1,45 @@
+Los colores de fondo y de primer plano no tienen una relación de contraste adecuada.
+Los textos con poco contraste resultan difíciles o imposibles de leer para muchos usuarios. Obtén información para proporcionar suficiente contraste de color.
+Elementos con errores
+Propiedades
+<a href="/propiedades" class="text-sm font-medium transition-colors hover:text-primary text-muted-foregr…">
+Inicio Propiedades Contáctanos
+<header class="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl border-b border…">
+body
+<body>
+Selección Curada
+<span class="text-xs tracking-[0.25em] text-secondary font-semibold">
+Selección Curada Oportunidades Destacadas Propiedades seleccionadas con mayor …
+<section class="py-24 bg-background">
+Propiedades seleccionadas con mayor margen de rentabilidad y certidumbre jurídi…
+<p class="text-muted-foreground max-w-xl mt-3 font-light">
+Selección Curada Oportunidades Destacadas Propiedades seleccionadas con mayor …
+<section class="py-24 bg-background">
+-26%
+<div class="whitespace-nowrap border font-semibold transition-colors focus:outline-non…">
+-24%
+<div class="whitespace-nowrap border font-semibold transition-colors focus:outline-non…">
+-15%
+<div class="whitespace-nowrap border font-semibold transition-colors focus:outline-non…">
+-61%
+<div class="whitespace-nowrap border font-semibold transition-colors focus:outline-non…">
+NUESTRO DIFERENCIAL
+<span class="text-xs uppercase tracking-[0.25em] text-secondary font-semibold">
+NUESTRO DIFERENCIAL ¿Por qué invertir con nosotros? Los remates bancarios repr…
+<section class="py-24 bg-muted/40">
+body
+<body>
+Los remates bancarios representan una excelente oportunidad para incrementar tu…
+<p class="text-muted-foreground mt-4 font-light leading-relaxed">
+NUESTRO DIFERENCIAL ¿Por qué invertir con nosotros? Los remates bancarios repr…
+<section class="py-24 bg-muted/40">
+body
+<body>
+ENLACES
+<h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/4…">
+Especialistas en remates bancarios y oportunidades de inversión inmobiliaria en…
+<footer class="bg-primary text-primary-foreground">
+© 2026 Alto Propiedades. Todos los derechos reservados.
+<p>
+Especialistas en remates bancarios y oportunidades de inversión inmobiliaria en…
+<footer class="bg-primary text-primary-foreground">

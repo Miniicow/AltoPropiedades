@@ -48,12 +48,16 @@ export function PropertyCard({ property }: PropertyCardProps) {
           {hasMultiple && (
             <>
               <button
+                type="button"
+                aria-label="Imagen anterior"
                 onClick={(e) => goTo(e, "prev")}
                 className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
+                type="button"
+                aria-label="Imagen siguiente"
                 onClick={(e) => goTo(e, "next")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
               >
@@ -63,6 +67,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 {images.length <= 5 ? images.map((_, i) => (
                   <button
                     key={i}
+                    type="button"
+                    aria-label={`Ir a imagen ${i + 1}`}
                     onClick={(e) => goToDot(e, i)}
                     className={`w-2 h-2 rounded-full transition-all duration-300 ${i === currentIndex ? "bg-white scale-110" : "bg-white/50 hover:bg-white/80"}`}
                   />

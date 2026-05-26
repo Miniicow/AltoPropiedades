@@ -177,3 +177,7 @@ overrides:
   postcss: "8.5.14"
   # Fix GHSA-vpq2-c234-7xj6 (incorrect control flow scoping)
   "@tootallnate/once": "3.0.1"
+  # Fix GHSA-w5hq-g745-h8pq (missing buffer bounds check in uuid v3/v5/v6)
+  uuid: ">=11.1.1"
+  # Fix GHSA-q8mj-m7cp-5q26 (qs.stringify DoS via null/undefined in comma-format arrays)
+  qs: ">=6.15.2"

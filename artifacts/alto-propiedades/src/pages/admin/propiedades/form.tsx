@@ -377,7 +377,7 @@ export default function AdminPropiedadesForm() {
                   name="productoVenta"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Producto de Venta (Formalización)</FormLabel>
+                      <FormLabel>Producto de Venta</FormLabel>
                       <Select onValueChange={(val) => field.onChange(val === "none" ? null : val)} value={field.value ?? "none"}>
                         <FormControl>
                           <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>

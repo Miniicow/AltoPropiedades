@@ -98,7 +98,7 @@ export default function Propiedades() {
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Producto de Venta (Formalización)</label>
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Producto de Venta</label>
         <Select value={productoVenta} onValueChange={(val) => { setProductoVenta(val as any); setPage(1); }}>
           <SelectTrigger className="rounded-xl">
             <SelectValue placeholder="Todos los productos" />

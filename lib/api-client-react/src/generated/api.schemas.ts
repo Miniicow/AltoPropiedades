@@ -34,6 +34,7 @@ export const PropertyJudicialStatus = {
   adjudicado: "adjudicado",
   escriturado: "escriturado",
   entrega_inmediata: "entrega_inmediata",
+  en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;
 
 export interface Property {
@@ -129,6 +130,7 @@ export const CreatePropertyBodyJudicialStatus = {
   adjudicado: "adjudicado",
   escriturado: "escriturado",
   entrega_inmediata: "entrega_inmediata",
+  en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;
 
 export interface CreatePropertyBody {
@@ -191,6 +193,7 @@ export const UpdatePropertyBodyJudicialStatus = {
   adjudicado: "adjudicado",
   escriturado: "escriturado",
   entrega_inmediata: "entrega_inmediata",
+  en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;
 
 export interface UpdatePropertyBody {
@@ -319,6 +322,7 @@ export const ListPropertiesJudicialStatus = {
   adjudicado: "adjudicado",
   escriturado: "escriturado",
   entrega_inmediata: "entrega_inmediata",
+  en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;
 
 export type AdminLogout200 = {

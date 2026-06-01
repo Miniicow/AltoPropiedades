@@ -14,4 +14,5 @@ export const PropertyJudicialStatus = {
   adjudicado: "adjudicado",
   escriturado: "escriturado",
   entrega_inmediata: "entrega_inmediata",
+  en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;

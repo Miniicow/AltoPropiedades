@@ -52,7 +52,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [en_proceso, adjudicado, escriturado, entrega_inmediata]
+            enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
         - name: search
           in: query
           schema:
@@ -562,7 +562,7 @@ components:
           type: ["number", "null"]
         judicialStatus:
           type: string
-          enum: [en_proceso, adjudicado, escriturado, entrega_inmediata]
+          enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
         images:
           type: array
           items:
@@ -692,7 +692,7 @@ components:
           type: ["number", "null"]
         judicialStatus:
           type: string
-          enum: [en_proceso, adjudicado, escriturado, entrega_inmediata]
+          enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
         images:
           type: array
           items:
@@ -746,7 +746,7 @@ components:
           type: ["number", "null"]
         judicialStatus:
           type: string
-          enum: [en_proceso, adjudicado, escriturado, entrega_inmediata]
+          enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
         images:
           type: array
           items:

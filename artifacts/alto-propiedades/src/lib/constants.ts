@@ -15,8 +15,9 @@ export const PROPERTY_TYPES: Record<PropertyPropertyType, string> = {
 };
 
 export const JUDICIAL_STATUSES: Record<PropertyJudicialStatus, string> = {
-  [PropertyJudicialStatus.en_proceso]: "En Proceso",
+  [PropertyJudicialStatus.en_proceso]: "En Proceso de Litigio",
   [PropertyJudicialStatus.adjudicado]: "Adjudicado",
   [PropertyJudicialStatus.escriturado]: "Escriturado",
-  [PropertyJudicialStatus.entrega_inmediata]: "Entrega Inmediata",
+  [PropertyJudicialStatus.entrega_inmediata]: "Escriturado y Entrega Inmediata",
+  [PropertyJudicialStatus.en_ejecucion_fideicomiso]: "En Ejecución de Fideicomiso",
 };

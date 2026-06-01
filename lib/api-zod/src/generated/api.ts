@@ -39,7 +39,13 @@ export const ListPropertiesQueryParams = zod.object({
     .optional(),
   state: zod.coerce.string().optional(),
   judicialStatus: zod
-    .enum(["en_proceso", "adjudicado", "escriturado", "entrega_inmediata"])
+    .enum([
+      "en_proceso",
+      "adjudicado",
+      "escriturado",
+      "entrega_inmediata",
+      "en_ejecucion_fideicomiso",
+    ])
     .optional(),
   search: zod.coerce.string().optional(),
   minPrice: zod.coerce.number().optional(),
@@ -84,6 +90,7 @@ export const ListPropertiesResponse = zod.object({
         "adjudicado",
         "escriturado",
         "entrega_inmediata",
+        "en_ejecucion_fideicomiso",
       ]),
       images: zod.array(zod.string()),
       features: zod.array(zod.string()).nullish(),
@@ -141,6 +148,7 @@ export const GetPropertyResponse = zod.object({
     "adjudicado",
     "escriturado",
     "entrega_inmediata",
+    "en_ejecucion_fideicomiso",
   ]),
   images: zod.array(zod.string()),
   features: zod.array(zod.string()).nullish(),
@@ -214,6 +222,7 @@ export const GetFeaturedPropertiesResponseItem = zod.object({
     "adjudicado",
     "escriturado",
     "entrega_inmediata",
+    "en_ejecucion_fideicomiso",
   ]),
   images: zod.array(zod.string()),
   features: zod.array(zod.string()).nullish(),
@@ -322,6 +331,7 @@ export const AdminListPropertiesResponse = zod.object({
         "adjudicado",
         "escriturado",
         "entrega_inmediata",
+        "en_ejecucion_fideicomiso",
       ]),
       images: zod.array(zod.string()),
       features: zod.array(zod.string()).nullish(),
@@ -374,6 +384,7 @@ export const AdminCreatePropertyBody = zod.object({
     "adjudicado",
     "escriturado",
     "entrega_inmediata",
+    "en_ejecucion_fideicomiso",
   ]),
   images: zod.array(zod.string()).optional(),
   features: zod.array(zod.string()).optional(),
@@ -421,7 +432,13 @@ export const AdminUpdatePropertyBody = zod.object({
   areaSqm: zod.number().nullish(),
   lotSizeSqm: zod.number().nullish(),
   judicialStatus: zod
-    .enum(["en_proceso", "adjudicado", "escriturado", "entrega_inmediata"])
+    .enum([
+      "en_proceso",
+      "adjudicado",
+      "escriturado",
+      "entrega_inmediata",
+      "en_ejecucion_fideicomiso",
+    ])
     .optional(),
   images: zod.array(zod.string()).optional(),
   features: zod.array(zod.string()).optional(),
@@ -465,6 +482,7 @@ export const AdminUpdatePropertyResponse = zod.object({
     "adjudicado",
     "escriturado",
     "entrega_inmediata",
+    "en_ejecucion_fideicomiso",
   ]),
   images: zod.array(zod.string()),
   features: zod.array(zod.string()).nullish(),

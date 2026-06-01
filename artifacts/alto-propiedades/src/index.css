@@ -198,3 +198,38 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+@media print {
+  body.ficha-active * {
+    visibility: hidden !important;
+  }
+  body.ficha-active #ficha-print,
+  body.ficha-active #ficha-print * {
+    visibility: visible !important;
+  }
+  body.ficha-active #ficha-print {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.ficha-active .ficha-no-print {
+    display: none !important;
+  }
+  body.ficha-active .ficha-page-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  body.ficha-active {
+    background: #fff !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}

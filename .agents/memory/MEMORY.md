@@ -1,2 +1,3 @@
 - [Nullable enum codegen](nullable-enum-codegen.md) — orval bakes `| null` into nullable enum types but not the const; key label maps with NonNullable<>, type filters with the ListProperties* enum.
 - [shadcn Select in edit forms](shadcn-select-edit-forms.md) — async form.reset needs controlled `value=`, not `defaultValue=`, or the Select shows/saves a stale default.
+- [Print-to-PDF isolation](print-to-pdf-isolation.md) — scope `@media print` body-hiding rules to a body class toggled while the print view is mounted, or every other page prints blank.

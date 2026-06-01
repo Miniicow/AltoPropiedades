@@ -2,7 +2,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminListProperties, useAdminDeleteProperty, getAdminListPropertiesQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Plus, Edit, Trash2, MapPin, Upload, Download, FileSpreadsheet, Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Plus, Edit, Trash2, MapPin, Upload, Download, FileSpreadsheet, Loader2, CheckCircle2, XCircle, FileText } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/format";
@@ -190,8 +190,13 @@ export default function AdminPropiedades() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
+                      <Link href={`/admin/propiedades/${prop.id}/ficha`}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-secondary" title="Ficha técnica">
+                          <FileText className="h-4 w-4" />
+                        </Button>
+                      </Link>
                       <Link href={`/admin/propiedades/${prop.id}/editar`}>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-primary">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" title="Editar">
                           <Edit className="h-4 w-4" />
                         </Button>
                       </Link>

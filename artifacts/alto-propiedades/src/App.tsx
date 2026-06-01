@@ -11,6 +11,7 @@ import AdminLogin from "@/pages/admin/login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminPropiedades from "@/pages/admin/propiedades";
 import AdminPropiedadesForm from "@/pages/admin/propiedades/form";
+import AdminPropiedadFicha from "@/pages/admin/propiedades/ficha";
 import AdminLeads from "@/pages/admin/leads";
 
 const queryClient = new QueryClient({
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/admin/propiedades" component={AdminPropiedades} />
       <Route path="/admin/propiedades/nueva" component={AdminPropiedadesForm} />
       <Route path="/admin/propiedades/:id/editar" component={AdminPropiedadesForm} />
+      <Route path="/admin/propiedades/:id/ficha" component={AdminPropiedadFicha} />
       <Route path="/admin/leads" component={AdminLeads} />
 
       <Route component={NotFound} />

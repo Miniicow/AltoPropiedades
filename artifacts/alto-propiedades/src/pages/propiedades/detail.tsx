@@ -59,8 +59,11 @@ const leadSchema = z.object({
   message: z.string().min(10, "Mensaje muy corto"),
 });
 
-function MapEmbed({ property }: { property: { mapsUrl?: string | null; address: string; city: string; state: string } }) {
+function MapEmbed({ property }: { property: { mapsUrl?: string | null; latitude?: number | null; longitude?: number | null; address: string; city: string; state: string } }) {
   const embedSrc = useMemo(() => {
+    if (property.latitude != null && property.longitude != null) {
+      return `https://maps.google.com/maps?q=${property.latitude},${property.longitude}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+    }
     if (property.mapsUrl) {
       if (property.mapsUrl.includes("/embed")) {
         return property.mapsUrl;
@@ -71,7 +74,7 @@ function MapEmbed({ property }: { property: { mapsUrl?: string | null; address: 
       }
     }
     return `https://maps.google.com/maps?q=${encodeURIComponent(`${property.address}, ${property.city}, ${property.state}, México`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-  }, [property.mapsUrl, property.address, property.city, property.state]);
+  }, [property.mapsUrl, property.latitude, property.longitude, property.address, property.city, property.state]);
 
   return (
     <div>

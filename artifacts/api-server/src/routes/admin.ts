@@ -4,6 +4,7 @@ import crypto from "crypto";
 import multer from "multer";
 import ExcelJS from "exceljs";
 import { db, propertiesTable, leadsTable, adminUsersTable } from "@workspace/db";
+import { resolveMapCoordinates } from "../lib/maps";
 import {
   AdminLoginBody,
   AdminLoginResponse,
@@ -171,6 +172,16 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
 
   const data = parsed.data;
 
+  let latitude = data.latitude != null ? String(data.latitude) : null;
+  let longitude = data.longitude != null ? String(data.longitude) : null;
+  if (data.mapsUrl && (latitude === null || longitude === null)) {
+    const coords = await resolveMapCoordinates(data.mapsUrl);
+    if (coords) {
+      latitude = String(coords.latitude);
+      longitude = String(coords.longitude);
+    }
+  }
+
   const [property] = await db
     .insert(propertiesTable)
     .values({
@@ -194,8 +205,8 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
       images: data.images ?? [],
       features: data.features ?? [],
       mapsUrl: data.mapsUrl ?? null,
-      latitude: data.latitude != null ? String(data.latitude) : null,
-      longitude: data.longitude != null ? String(data.longitude) : null,
+      latitude,
+      longitude,
       featured: data.featured ?? false,
     })
     .returning();
@@ -246,6 +257,31 @@ router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
   if (data.latitude !== undefined) updateData.latitude = data.latitude != null ? String(data.latitude) : null;
   if (data.longitude !== undefined) updateData.longitude = data.longitude != null ? String(data.longitude) : null;
   if (data.featured !== undefined) updateData.featured = data.featured;
+
+  // When the maps link changes (and coords weren't supplied explicitly),
+  // re-resolve coordinates so the public map matches the pasted location.
+  if (data.mapsUrl !== undefined && data.latitude === undefined && data.longitude === undefined) {
+    if (!data.mapsUrl) {
+      // Link explicitly cleared: drop the stored coordinates too.
+      updateData.latitude = null;
+      updateData.longitude = null;
+    } else {
+      const [existing] = await db
+        .select({ mapsUrl: propertiesTable.mapsUrl })
+        .from(propertiesTable)
+        .where(eq(propertiesTable.id, id))
+        .limit(1);
+      // Only hit the network when the link actually changed, and never wipe
+      // existing coordinates on a transient resolution failure.
+      if (existing && existing.mapsUrl !== data.mapsUrl) {
+        const coords = await resolveMapCoordinates(data.mapsUrl);
+        if (coords) {
+          updateData.latitude = String(coords.latitude);
+          updateData.longitude = String(coords.longitude);
+        }
+      }
+    }
+  }
 
   const [property] = await db
     .update(propertiesTable)
@@ -601,6 +637,8 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       const featuredRaw = String(row.destacada || "").trim().toLowerCase();
       const featured = featuredRaw === "sí" || featuredRaw === "si" || featuredRaw === "yes" || featuredRaw === "1" || featuredRaw === "true";
 
+      const coords = mapsUrl ? await resolveMapCoordinates(mapsUrl) : null;
+
       await db.insert(propertiesTable).values({
         propertyCode,
         title,
@@ -610,6 +648,8 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
         city,
         address,
         mapsUrl,
+        latitude: coords ? String(coords.latitude) : null,
+        longitude: coords ? String(coords.longitude) : null,
         price: String(price),
         originalPrice: originalPrice != null ? String(originalPrice) : null,
         discount: discount != null ? String(discount) : null,

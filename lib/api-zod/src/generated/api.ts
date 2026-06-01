@@ -47,6 +47,17 @@ export const ListPropertiesQueryParams = zod.object({
       "en_ejecucion_fideicomiso",
     ])
     .optional(),
+  productoVenta: zod
+    .enum([
+      "cesion_derechos_litigiosa",
+      "cesion_derechos_adjudicatarios",
+      "cesion_derechos_fideicomisarios",
+      "cesion_derechos_credito_cobro_fideicomisarios",
+      "cesion_derechos_credito_litigio_fideicomisarios",
+      "compraventa_sin_posesion",
+      "compraventa_con_posesion",
+    ])
+    .optional(),
   search: zod.coerce.string().optional(),
   minPrice: zod.coerce.number().optional(),
   maxPrice: zod.coerce.number().optional(),
@@ -92,6 +103,18 @@ export const ListPropertiesResponse = zod.object({
         "entrega_inmediata",
         "en_ejecucion_fideicomiso",
       ]),
+      productoVenta: zod
+        .union([
+          zod.literal("cesion_derechos_litigiosa"),
+          zod.literal("cesion_derechos_adjudicatarios"),
+          zod.literal("cesion_derechos_fideicomisarios"),
+          zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+          zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+          zod.literal("compraventa_sin_posesion"),
+          zod.literal("compraventa_con_posesion"),
+          zod.literal(null),
+        ])
+        .nullish(),
       images: zod.array(zod.string()),
       features: zod.array(zod.string()).nullish(),
       mapsUrl: zod.string().nullish(),
@@ -150,6 +173,18 @@ export const GetPropertyResponse = zod.object({
     "entrega_inmediata",
     "en_ejecucion_fideicomiso",
   ]),
+  productoVenta: zod
+    .union([
+      zod.literal("cesion_derechos_litigiosa"),
+      zod.literal("cesion_derechos_adjudicatarios"),
+      zod.literal("cesion_derechos_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+      zod.literal("compraventa_sin_posesion"),
+      zod.literal("compraventa_con_posesion"),
+      zod.literal(null),
+    ])
+    .nullish(),
   images: zod.array(zod.string()),
   features: zod.array(zod.string()).nullish(),
   mapsUrl: zod.string().nullish(),
@@ -224,6 +259,18 @@ export const GetFeaturedPropertiesResponseItem = zod.object({
     "entrega_inmediata",
     "en_ejecucion_fideicomiso",
   ]),
+  productoVenta: zod
+    .union([
+      zod.literal("cesion_derechos_litigiosa"),
+      zod.literal("cesion_derechos_adjudicatarios"),
+      zod.literal("cesion_derechos_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+      zod.literal("compraventa_sin_posesion"),
+      zod.literal("compraventa_con_posesion"),
+      zod.literal(null),
+    ])
+    .nullish(),
   images: zod.array(zod.string()),
   features: zod.array(zod.string()).nullish(),
   mapsUrl: zod.string().nullish(),
@@ -333,6 +380,18 @@ export const AdminListPropertiesResponse = zod.object({
         "entrega_inmediata",
         "en_ejecucion_fideicomiso",
       ]),
+      productoVenta: zod
+        .union([
+          zod.literal("cesion_derechos_litigiosa"),
+          zod.literal("cesion_derechos_adjudicatarios"),
+          zod.literal("cesion_derechos_fideicomisarios"),
+          zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+          zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+          zod.literal("compraventa_sin_posesion"),
+          zod.literal("compraventa_con_posesion"),
+          zod.literal(null),
+        ])
+        .nullish(),
       images: zod.array(zod.string()),
       features: zod.array(zod.string()).nullish(),
       mapsUrl: zod.string().nullish(),
@@ -386,6 +445,18 @@ export const AdminCreatePropertyBody = zod.object({
     "entrega_inmediata",
     "en_ejecucion_fideicomiso",
   ]),
+  productoVenta: zod
+    .union([
+      zod.literal("cesion_derechos_litigiosa"),
+      zod.literal("cesion_derechos_adjudicatarios"),
+      zod.literal("cesion_derechos_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+      zod.literal("compraventa_sin_posesion"),
+      zod.literal("compraventa_con_posesion"),
+      zod.literal(null),
+    ])
+    .nullish(),
   images: zod.array(zod.string()).optional(),
   features: zod.array(zod.string()).optional(),
   mapsUrl: zod.string().nullish(),
@@ -440,6 +511,18 @@ export const AdminUpdatePropertyBody = zod.object({
       "en_ejecucion_fideicomiso",
     ])
     .optional(),
+  productoVenta: zod
+    .union([
+      zod.literal("cesion_derechos_litigiosa"),
+      zod.literal("cesion_derechos_adjudicatarios"),
+      zod.literal("cesion_derechos_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+      zod.literal("compraventa_sin_posesion"),
+      zod.literal("compraventa_con_posesion"),
+      zod.literal(null),
+    ])
+    .nullish(),
   images: zod.array(zod.string()).optional(),
   features: zod.array(zod.string()).optional(),
   mapsUrl: zod.string().nullish(),
@@ -484,6 +567,18 @@ export const AdminUpdatePropertyResponse = zod.object({
     "entrega_inmediata",
     "en_ejecucion_fideicomiso",
   ]),
+  productoVenta: zod
+    .union([
+      zod.literal("cesion_derechos_litigiosa"),
+      zod.literal("cesion_derechos_adjudicatarios"),
+      zod.literal("cesion_derechos_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+      zod.literal("compraventa_sin_posesion"),
+      zod.literal("compraventa_con_posesion"),
+      zod.literal(null),
+    ])
+    .nullish(),
   images: zod.array(zod.string()),
   features: zod.array(zod.string()).nullish(),
   mapsUrl: zod.string().nullish(),

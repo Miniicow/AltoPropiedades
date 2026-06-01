@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
-import { useListProperties, useGetAvailableStates, PropertyPropertyType, PropertyJudicialStatus } from "@workspace/api-client-react";
+import { useListProperties, useGetAvailableStates, PropertyPropertyType, PropertyJudicialStatus, ListPropertiesProductoVenta } from "@workspace/api-client-react";
 import { PropertyCard } from "@/components/PropertyCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
+import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA } from "@/lib/constants";
 import { useLocation } from "wouter";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -19,6 +19,7 @@ export default function Propiedades() {
   const [propertyType, setPropertyType] = useState<PropertyPropertyType | "all">("all");
   const [state, setState] = useState<string>("all");
   const [judicialStatus, setJudicialStatus] = useState<PropertyJudicialStatus | "all">("all");
+  const [productoVenta, setProductoVenta] = useState<ListPropertiesProductoVenta | "all">("all");
   const [page, setPage] = useState(1);
   const limit = 12;
 
@@ -27,6 +28,7 @@ export default function Propiedades() {
     propertyType: propertyType !== "all" ? propertyType : undefined,
     state: state !== "all" ? state : undefined,
     judicialStatus: judicialStatus !== "all" ? judicialStatus : undefined,
+    productoVenta: productoVenta !== "all" ? productoVenta : undefined,
     page,
     limit
   };
@@ -44,6 +46,7 @@ export default function Propiedades() {
     setPropertyType("all");
     setState("all");
     setJudicialStatus("all");
+    setProductoVenta("all");
     setPage(1);
   };
 
@@ -88,6 +91,21 @@ export default function Propiedades() {
           <SelectContent>
             <SelectItem value="all">Todos los estatus</SelectItem>
             {Object.entries(JUDICIAL_STATUSES).map(([val, label]) => (
+              <SelectItem key={val} value={val}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Producto de Venta (Formalización)</label>
+        <Select value={productoVenta} onValueChange={(val) => { setProductoVenta(val as any); setPage(1); }}>
+          <SelectTrigger className="rounded-xl">
+            <SelectValue placeholder="Todos los productos" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos los productos</SelectItem>
+            {Object.entries(PRODUCTO_VENTA).map(([val, label]) => (
               <SelectItem key={val} value={val}>{label}</SelectItem>
             ))}
           </SelectContent>

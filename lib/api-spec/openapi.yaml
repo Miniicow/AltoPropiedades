@@ -53,6 +53,11 @@ paths:
           schema:
             type: string
             enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
+        - name: productoVenta
+          in: query
+          schema:
+            type: string
+            enum: [cesion_derechos_litigiosa, cesion_derechos_adjudicatarios, cesion_derechos_fideicomisarios, cesion_derechos_credito_cobro_fideicomisarios, cesion_derechos_credito_litigio_fideicomisarios, compraventa_sin_posesion, compraventa_con_posesion]
         - name: search
           in: query
           schema:
@@ -563,6 +568,9 @@ components:
         judicialStatus:
           type: string
           enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
+        productoVenta:
+          type: ["string", "null"]
+          enum: [cesion_derechos_litigiosa, cesion_derechos_adjudicatarios, cesion_derechos_fideicomisarios, cesion_derechos_credito_cobro_fideicomisarios, cesion_derechos_credito_litigio_fideicomisarios, compraventa_sin_posesion, compraventa_con_posesion, null]
         images:
           type: array
           items:
@@ -693,6 +701,9 @@ components:
         judicialStatus:
           type: string
           enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
+        productoVenta:
+          type: ["string", "null"]
+          enum: [cesion_derechos_litigiosa, cesion_derechos_adjudicatarios, cesion_derechos_fideicomisarios, cesion_derechos_credito_cobro_fideicomisarios, cesion_derechos_credito_litigio_fideicomisarios, compraventa_sin_posesion, compraventa_con_posesion, null]
         images:
           type: array
           items:
@@ -747,6 +758,9 @@ components:
         judicialStatus:
           type: string
           enum: [en_proceso, adjudicado, escriturado, entrega_inmediata, en_ejecucion_fideicomiso]
+        productoVenta:
+          type: ["string", "null"]
+          enum: [cesion_derechos_litigiosa, cesion_derechos_adjudicatarios, cesion_derechos_fideicomisarios, cesion_derechos_credito_cobro_fideicomisarios, cesion_derechos_credito_litigio_fideicomisarios, compraventa_sin_posesion, compraventa_con_posesion, null]
         images:
           type: array
           items:

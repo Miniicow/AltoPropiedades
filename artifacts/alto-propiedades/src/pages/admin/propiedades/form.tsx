@@ -1,5 +1,5 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useGetProperty, getGetPropertyQueryKey, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus } from "@workspace/api-client-react";
+import { useGetProperty, getGetPropertyQueryKey, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus, CreatePropertyBodyProductoVenta } from "@workspace/api-client-react";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
+import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA } from "@/lib/constants";
 import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
@@ -77,6 +77,7 @@ const propertySchema = z.object({
   areaSqm: z.coerce.number().optional().nullable(),
   lotSizeSqm: z.coerce.number().optional().nullable(),
   judicialStatus: z.nativeEnum(CreatePropertyBodyJudicialStatus),
+  productoVenta: z.nativeEnum(CreatePropertyBodyProductoVenta).nullable().optional(),
   images: z.array(z.string()).default([]),
   features: z.array(z.string()).default([]),
   featured: z.boolean().default(false),
@@ -139,6 +140,7 @@ export default function AdminPropiedadesForm() {
       areaSqm: null,
       lotSizeSqm: null,
       judicialStatus: CreatePropertyBodyJudicialStatus.en_proceso,
+      productoVenta: null,
       images: [],
       features: [],
       featured: false,
@@ -159,6 +161,7 @@ export default function AdminPropiedadesForm() {
         lotSizeSqm: property.lotSizeSqm ?? null,
         features: property.features ?? [],
         mapsUrl: property.mapsUrl ?? "",
+        productoVenta: property.productoVenta ?? null,
       });
     }
   }, [property, isEditing, form]);
@@ -360,6 +363,28 @@ export default function AdminPropiedadesForm() {
                         </FormControl>
                         <SelectContent>
                           {Object.entries(JUDICIAL_STATUSES).map(([val, label]) => (
+                            <SelectItem key={val} value={val}>{label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="productoVenta"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Producto de Venta (Formalización)</FormLabel>
+                      <Select onValueChange={(val) => field.onChange(val === "none" ? null : val)} value={field.value ?? "none"}>
+                        <FormControl>
+                          <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="none">Sin especificar</SelectItem>
+                          {Object.entries(PRODUCTO_VENTA).map(([val, label]) => (
                             <SelectItem key={val} value={val}>{label}</SelectItem>
                           ))}
                         </SelectContent>

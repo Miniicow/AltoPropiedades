@@ -37,6 +37,25 @@ export const PropertyJudicialStatus = {
   en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;
 
+/**
+ * @nullable
+ */
+export type PropertyProductoVenta =
+  | (typeof PropertyProductoVenta)[keyof typeof PropertyProductoVenta]
+  | null;
+
+export const PropertyProductoVenta = {
+  cesion_derechos_litigiosa: "cesion_derechos_litigiosa",
+  cesion_derechos_adjudicatarios: "cesion_derechos_adjudicatarios",
+  cesion_derechos_fideicomisarios: "cesion_derechos_fideicomisarios",
+  cesion_derechos_credito_cobro_fideicomisarios:
+    "cesion_derechos_credito_cobro_fideicomisarios",
+  cesion_derechos_credito_litigio_fideicomisarios:
+    "cesion_derechos_credito_litigio_fideicomisarios",
+  compraventa_sin_posesion: "compraventa_sin_posesion",
+  compraventa_con_posesion: "compraventa_con_posesion",
+} as const;
+
 export interface Property {
   id: number;
   propertyCode: string;
@@ -62,6 +81,8 @@ export interface Property {
   /** @nullable */
   lotSizeSqm?: number | null;
   judicialStatus: PropertyJudicialStatus;
+  /** @nullable */
+  productoVenta?: PropertyProductoVenta;
   images: string[];
   /** @nullable */
   features?: string[] | null;
@@ -133,6 +154,25 @@ export const CreatePropertyBodyJudicialStatus = {
   en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;
 
+/**
+ * @nullable
+ */
+export type CreatePropertyBodyProductoVenta =
+  | (typeof CreatePropertyBodyProductoVenta)[keyof typeof CreatePropertyBodyProductoVenta]
+  | null;
+
+export const CreatePropertyBodyProductoVenta = {
+  cesion_derechos_litigiosa: "cesion_derechos_litigiosa",
+  cesion_derechos_adjudicatarios: "cesion_derechos_adjudicatarios",
+  cesion_derechos_fideicomisarios: "cesion_derechos_fideicomisarios",
+  cesion_derechos_credito_cobro_fideicomisarios:
+    "cesion_derechos_credito_cobro_fideicomisarios",
+  cesion_derechos_credito_litigio_fideicomisarios:
+    "cesion_derechos_credito_litigio_fideicomisarios",
+  compraventa_sin_posesion: "compraventa_sin_posesion",
+  compraventa_con_posesion: "compraventa_con_posesion",
+} as const;
+
 export interface CreatePropertyBody {
   propertyCode: string;
   title: string;
@@ -157,6 +197,8 @@ export interface CreatePropertyBody {
   /** @nullable */
   lotSizeSqm?: number | null;
   judicialStatus: CreatePropertyBodyJudicialStatus;
+  /** @nullable */
+  productoVenta?: CreatePropertyBodyProductoVenta;
   images?: string[];
   features?: string[];
   /** @nullable */
@@ -196,6 +238,25 @@ export const UpdatePropertyBodyJudicialStatus = {
   en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
 } as const;
 
+/**
+ * @nullable
+ */
+export type UpdatePropertyBodyProductoVenta =
+  | (typeof UpdatePropertyBodyProductoVenta)[keyof typeof UpdatePropertyBodyProductoVenta]
+  | null;
+
+export const UpdatePropertyBodyProductoVenta = {
+  cesion_derechos_litigiosa: "cesion_derechos_litigiosa",
+  cesion_derechos_adjudicatarios: "cesion_derechos_adjudicatarios",
+  cesion_derechos_fideicomisarios: "cesion_derechos_fideicomisarios",
+  cesion_derechos_credito_cobro_fideicomisarios:
+    "cesion_derechos_credito_cobro_fideicomisarios",
+  cesion_derechos_credito_litigio_fideicomisarios:
+    "cesion_derechos_credito_litigio_fideicomisarios",
+  compraventa_sin_posesion: "compraventa_sin_posesion",
+  compraventa_con_posesion: "compraventa_con_posesion",
+} as const;
+
 export interface UpdatePropertyBody {
   propertyCode?: string;
   title?: string;
@@ -220,6 +281,8 @@ export interface UpdatePropertyBody {
   /** @nullable */
   lotSizeSqm?: number | null;
   judicialStatus?: UpdatePropertyBodyJudicialStatus;
+  /** @nullable */
+  productoVenta?: UpdatePropertyBodyProductoVenta;
   images?: string[];
   features?: string[];
   /** @nullable */
@@ -290,6 +353,7 @@ export type ListPropertiesParams = {
   propertyType?: ListPropertiesPropertyType;
   state?: string;
   judicialStatus?: ListPropertiesJudicialStatus;
+  productoVenta?: ListPropertiesProductoVenta;
   search?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -323,6 +387,21 @@ export const ListPropertiesJudicialStatus = {
   escriturado: "escriturado",
   entrega_inmediata: "entrega_inmediata",
   en_ejecucion_fideicomiso: "en_ejecucion_fideicomiso",
+} as const;
+
+export type ListPropertiesProductoVenta =
+  (typeof ListPropertiesProductoVenta)[keyof typeof ListPropertiesProductoVenta];
+
+export const ListPropertiesProductoVenta = {
+  cesion_derechos_litigiosa: "cesion_derechos_litigiosa",
+  cesion_derechos_adjudicatarios: "cesion_derechos_adjudicatarios",
+  cesion_derechos_fideicomisarios: "cesion_derechos_fideicomisarios",
+  cesion_derechos_credito_cobro_fideicomisarios:
+    "cesion_derechos_credito_cobro_fideicomisarios",
+  cesion_derechos_credito_litigio_fideicomisarios:
+    "cesion_derechos_credito_litigio_fideicomisarios",
+  compraventa_sin_posesion: "compraventa_sin_posesion",
+  compraventa_con_posesion: "compraventa_con_posesion",
 } as const;
 
 export type AdminLogout200 = {

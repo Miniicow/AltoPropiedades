@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CreatePropertyBodyJudicialStatus } from "./createPropertyBodyJudicialStatus";
+import type { CreatePropertyBodyProductoVenta } from "./createPropertyBodyProductoVenta";
 import type { CreatePropertyBodyPropertyType } from "./createPropertyBodyPropertyType";
 
 export interface CreatePropertyBody {
@@ -32,6 +33,8 @@ export interface CreatePropertyBody {
   /** @nullable */
   lotSizeSqm?: number | null;
   judicialStatus: CreatePropertyBodyJudicialStatus;
+  /** @nullable */
+  productoVenta?: CreatePropertyBodyProductoVenta;
   images?: string[];
   features?: string[];
   /** @nullable */

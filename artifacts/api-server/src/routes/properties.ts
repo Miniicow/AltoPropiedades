@@ -32,6 +32,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     areaSqm: p.areaSqm ? Number(p.areaSqm) : null,
     lotSizeSqm: p.lotSizeSqm ? Number(p.lotSizeSqm) : null,
     judicialStatus: p.judicialStatus,
+    productoVenta: p.productoVenta,
     images: p.images || [],
     features: p.features || [],
     mapsUrl: p.mapsUrl || null,
@@ -50,12 +51,13 @@ router.get("/properties", async (req, res): Promise<void> => {
     return;
   }
 
-  const { propertyType, state, judicialStatus, search, minPrice, maxPrice, page = 1, limit = 12 } = parsed.data;
+  const { propertyType, state, judicialStatus, productoVenta, search, minPrice, maxPrice, page = 1, limit = 12 } = parsed.data;
 
   const conditions = [];
   if (propertyType) conditions.push(eq(propertiesTable.propertyType, propertyType));
   if (state) conditions.push(eq(propertiesTable.state, state));
   if (judicialStatus) conditions.push(eq(propertiesTable.judicialStatus, judicialStatus));
+  if (productoVenta) conditions.push(eq(propertiesTable.productoVenta, productoVenta));
   if (search) conditions.push(ilike(propertiesTable.title, `%${search}%`));
   if (minPrice != null) conditions.push(gte(propertiesTable.price, String(minPrice)));
   if (maxPrice != null) conditions.push(lte(propertiesTable.price, String(maxPrice)));

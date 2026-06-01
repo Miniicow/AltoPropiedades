@@ -20,6 +20,7 @@ export const propertiesTable = pgTable("properties", {
   areaSqm: numeric("area_sqm", { precision: 10, scale: 2 }),
   lotSizeSqm: numeric("lot_size_sqm", { precision: 10, scale: 2 }),
   judicialStatus: text("judicial_status").notNull(),
+  productoVenta: text("producto_venta"),
   images: text("images").array().notNull().default([]),
   features: text("features").array().default([]),
   mapsUrl: text("maps_url"),

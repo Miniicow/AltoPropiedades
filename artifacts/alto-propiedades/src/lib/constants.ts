@@ -1,4 +1,4 @@
-import { PropertyPropertyType, PropertyJudicialStatus } from "@workspace/api-client-react";
+import { PropertyPropertyType, PropertyJudicialStatus, CreatePropertyBodyProductoVenta } from "@workspace/api-client-react";
 
 export const PROPERTY_TYPES: Record<PropertyPropertyType, string> = {
   [PropertyPropertyType.casa]: "Casa",
@@ -20,4 +20,14 @@ export const JUDICIAL_STATUSES: Record<PropertyJudicialStatus, string> = {
   [PropertyJudicialStatus.escriturado]: "Escriturado",
   [PropertyJudicialStatus.entrega_inmediata]: "Escriturado y Entrega Inmediata",
   [PropertyJudicialStatus.en_ejecucion_fideicomiso]: "En Ejecución de Fideicomiso",
+};
+
+export const PRODUCTO_VENTA: Record<NonNullable<CreatePropertyBodyProductoVenta>, string> = {
+  [CreatePropertyBodyProductoVenta.cesion_derechos_litigiosa]: "Cesión de Derechos Litigiosa",
+  [CreatePropertyBodyProductoVenta.cesion_derechos_adjudicatarios]: "Cesión de Derechos Adjudicatarios",
+  [CreatePropertyBodyProductoVenta.cesion_derechos_fideicomisarios]: "Cesión de Derechos Fideicomisarios",
+  [CreatePropertyBodyProductoVenta.cesion_derechos_credito_cobro_fideicomisarios]: "Cesión de Derechos de Crédito, Cobro y Fideicomisarios",
+  [CreatePropertyBodyProductoVenta.cesion_derechos_credito_litigio_fideicomisarios]: "Cesión de Derechos de Crédito, Litigio y Fideicomisarios",
+  [CreatePropertyBodyProductoVenta.compraventa_sin_posesion]: "Compraventa sin Posesión",
+  [CreatePropertyBodyProductoVenta.compraventa_con_posesion]: "Compraventa con Posesión",
 };

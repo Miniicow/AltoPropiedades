@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout/Layout";
 import { useGetProperty, getGetPropertyQueryKey, useCreateLead } from "@workspace/api-client-react";
 import { useParams } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
+import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA } from "@/lib/constants";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Bed, Bath, Maximize, CheckCircle2, ChevronLeft, ChevronRight, Building, ArrowRight, X } from "lucide-react";
@@ -221,6 +221,11 @@ export default function PropertyDetail() {
                 <Badge variant="secondary" className="bg-secondary/20 text-secondary-foreground hover:bg-secondary/30">
                   {JUDICIAL_STATUSES[property.judicialStatus]}
                 </Badge>
+                {property.productoVenta && (
+                  <Badge variant="outline">
+                    {PRODUCTO_VENTA[property.productoVenta]}
+                  </Badge>
+                )}
                 <Badge variant="outline">
                   {PROPERTY_TYPES[property.propertyType]}
                 </Badge>

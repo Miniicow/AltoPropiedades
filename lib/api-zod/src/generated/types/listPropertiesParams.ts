@@ -6,12 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ListPropertiesJudicialStatus } from "./listPropertiesJudicialStatus";
+import type { ListPropertiesProductoVenta } from "./listPropertiesProductoVenta";
 import type { ListPropertiesPropertyType } from "./listPropertiesPropertyType";
 
 export type ListPropertiesParams = {
   propertyType?: ListPropertiesPropertyType;
   state?: string;
   judicialStatus?: ListPropertiesJudicialStatus;
+  productoVenta?: ListPropertiesProductoVenta;
   search?: string;
   minPrice?: number;
   maxPrice?: number;

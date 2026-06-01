@@ -20,6 +20,7 @@ import {
   AdminDeleteLeadParams,
   CreatePropertyBodyPropertyType,
   CreatePropertyBodyJudicialStatus,
+  CreatePropertyBodyProductoVenta,
 } from "@workspace/api-zod";
 
 declare module "express-session" {
@@ -54,6 +55,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     areaSqm: p.areaSqm ? Number(p.areaSqm) : null,
     lotSizeSqm: p.lotSizeSqm ? Number(p.lotSizeSqm) : null,
     judicialStatus: p.judicialStatus,
+    productoVenta: p.productoVenta,
     images: p.images || [],
     features: p.features || [],
     mapsUrl: p.mapsUrl || null,
@@ -188,6 +190,7 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
       areaSqm: data.areaSqm != null ? String(data.areaSqm) : null,
       lotSizeSqm: data.lotSizeSqm != null ? String(data.lotSizeSqm) : null,
       judicialStatus: data.judicialStatus,
+      productoVenta: data.productoVenta ?? null,
       images: data.images ?? [],
       features: data.features ?? [],
       mapsUrl: data.mapsUrl ?? null,
@@ -236,6 +239,7 @@ router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
   if (data.areaSqm !== undefined) updateData.areaSqm = data.areaSqm != null ? String(data.areaSqm) : null;
   if (data.lotSizeSqm !== undefined) updateData.lotSizeSqm = data.lotSizeSqm != null ? String(data.lotSizeSqm) : null;
   if (data.judicialStatus !== undefined) updateData.judicialStatus = data.judicialStatus;
+  if (data.productoVenta !== undefined) updateData.productoVenta = data.productoVenta ?? null;
   if (data.images !== undefined) updateData.images = data.images;
   if (data.features !== undefined) updateData.features = data.features;
   if (data.mapsUrl !== undefined) updateData.mapsUrl = data.mapsUrl ?? null;
@@ -371,12 +375,14 @@ const TEMPLATE_COLUMNS = [
   "construccion_m2",
   "terreno_m2",
   "estatus_juridico",
+  "producto_venta",
   "amenidades",
   "destacada",
 ];
 
 const VALID_PROPERTY_TYPES: string[] = Object.values(CreatePropertyBodyPropertyType);
 const VALID_JUDICIAL_STATUSES: string[] = Object.values(CreatePropertyBodyJudicialStatus);
+const VALID_PRODUCTO_VENTA: string[] = Object.values(CreatePropertyBodyProductoVenta);
 
 router.get("/admin/properties/template", async (req, res): Promise<void> => {
   if (!requireAdmin(req, res)) return;
@@ -408,6 +414,7 @@ router.get("/admin/properties/template", async (req, res): Promise<void> => {
     construccion_m2: 250,
     terreno_m2: 300,
     estatus_juridico: "adjudicado",
+    producto_venta: "compraventa_con_posesion",
     amenidades: "Alberca, Jardín, Vigilancia 24/7",
     destacada: "sí",
   });
@@ -430,6 +437,7 @@ router.get("/admin/properties/template", async (req, res): Promise<void> => {
     construccion_m2: 120,
     terreno_m2: "",
     estatus_juridico: "en_proceso",
+    producto_venta: "cesion_derechos_litigiosa",
     amenidades: "Gimnasio, Roof Garden",
     destacada: "no",
   });
@@ -461,6 +469,7 @@ router.get("/admin/properties/template", async (req, res): Promise<void> => {
     ["construccion_m2", "Metros cuadrados de construcción", "No", "Número o vacío"],
     ["terreno_m2", "Metros cuadrados de terreno", "No", "Número o vacío"],
     ["estatus_juridico", "Estatus jurídico", "Sí", VALID_JUDICIAL_STATUSES.join(", ")],
+    ["producto_venta", "Producto de venta (formalización)", "No", VALID_PRODUCTO_VENTA.join(", ") + " o vacío"],
     ["amenidades", "Lista separada por comas", "No", "Texto libre"],
     ["destacada", "Mostrar en página de inicio", "No", "sí / no"],
   ];
@@ -564,6 +573,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       const mapsUrl = toText(row.enlace_google_maps) || null;
       const price = toNumber(row.precio);
       const judicialStatus = toText(row.estatus_juridico).toLowerCase();
+      const productoVenta = toText(row.producto_venta).toLowerCase() || null;
 
       if (!propertyCode) throw new Error("Falta el ID de propiedad (id_propiedad)");
       if (!title) throw new Error("Falta el título");
@@ -574,6 +584,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       if (!address) throw new Error("Falta la dirección");
       if (isNaN(price) || price <= 0) throw new Error("El precio debe ser un número mayor a 0");
       if (!VALID_JUDICIAL_STATUSES.includes(judicialStatus)) throw new Error(`Estatus jurídico inválido: "${row.estatus_juridico}". Valores: ${VALID_JUDICIAL_STATUSES.join(", ")}`);
+      if (productoVenta && !VALID_PRODUCTO_VENTA.includes(productoVenta)) throw new Error(`Producto de venta inválido: "${row.producto_venta}". Valores: ${VALID_PRODUCTO_VENTA.join(", ")}`);
 
       const originalPrice = toOptionalNumber(row.valor_comercial);
       const discount = toOptionalNumber(row.descuento_porcentaje);
@@ -608,6 +619,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
         areaSqm: areaSqm != null ? String(areaSqm) : null,
         lotSizeSqm: lotSizeSqm != null ? String(lotSizeSqm) : null,
         judicialStatus,
+        productoVenta,
         images: [],
         features,
         featured,

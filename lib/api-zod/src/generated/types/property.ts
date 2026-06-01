@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PropertyJudicialStatus } from "./propertyJudicialStatus";
+import type { PropertyProductoVenta } from "./propertyProductoVenta";
 import type { PropertyPropertyType } from "./propertyPropertyType";
 
 export interface Property {
@@ -33,6 +34,8 @@ export interface Property {
   /** @nullable */
   lotSizeSqm?: number | null;
   judicialStatus: PropertyJudicialStatus;
+  /** @nullable */
+  productoVenta?: PropertyProductoVenta;
   images: string[];
   /** @nullable */
   features?: string[] | null;

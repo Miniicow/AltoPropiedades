@@ -273,6 +273,14 @@ export default function PropertyDetail() {
                       </div>
                     </>
                   )}
+                  {property.discount != null && Number(property.discount) > 30 && (
+                    <div className="absolute top-4 right-4 z-10">
+                      <div className="flex flex-col items-center justify-center w-20 h-20 rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white/80">
+                        <span className="text-2xl font-extrabold leading-none">-{Number(property.discount)}%</span>
+                        <span className="text-[9px] font-semibold tracking-widest uppercase mt-0.5">Descuento</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="aspect-[16/9] flex items-center justify-center bg-muted">

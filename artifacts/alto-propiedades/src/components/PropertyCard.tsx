@@ -96,6 +96,14 @@ export function PropertyCard({ property }: PropertyCardProps) {
               {PROPERTY_TYPES[property.propertyType]}
             </Badge>
           </div>
+          {property.discount != null && Number(property.discount) > 30 && (
+            <div className="absolute top-3 right-3 z-10">
+              <div className="flex flex-col items-center justify-center w-16 h-16 rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white/80">
+                <span className="text-lg font-extrabold leading-none">-{Number(property.discount)}%</span>
+                <span className="text-[8px] font-semibold tracking-widest uppercase mt-0.5">Descuento</span>
+              </div>
+            </div>
+          )}
         </div>
         
         <CardHeader className="p-5 pb-2">

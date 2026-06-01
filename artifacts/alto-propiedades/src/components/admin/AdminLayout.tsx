@@ -1,11 +1,13 @@
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useAdminMe, useAdminLogout, getAdminMeQueryKey } from "@workspace/api-client-react";
+import { useAdminMe, useAdminLogout, useAdminListLeads, getAdminMeQueryKey, getAdminListLeadsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Building2, Home, Users, LogOut, LayoutDashboard } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+
+const LAST_SEEN_LEAD_KEY = "alto_admin_last_seen_lead_id";
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -13,6 +15,41 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const hasRedirected = useRef(false);
   const { data: user, isLoading, isError } = useAdminMe();
+
+  const [lastSeenLeadId, setLastSeenLeadId] = useState<number>(0);
+  const seenKey = user ? `${LAST_SEEN_LEAD_KEY}:${user.username}` : null;
+
+  const { data: leadsData } = useAdminListLeads(
+    { page: 1, limit: 100 },
+    {
+      query: {
+        queryKey: getAdminListLeadsQueryKey({ page: 1, limit: 100 }),
+        enabled: !!user,
+        refetchInterval: 30000,
+        refetchOnWindowFocus: true,
+      },
+    },
+  );
+
+  const leads = leadsData?.leads ?? [];
+  const newLeadsCount = leads.filter((l) => l.id > lastSeenLeadId).length;
+  const onLeadsPage = location === "/admin/leads" || location.startsWith("/admin/leads/");
+
+  useEffect(() => {
+    if (!seenKey) return;
+    const stored = window.localStorage.getItem(seenKey);
+    const parsed = stored ? Number(stored) : 0;
+    setLastSeenLeadId(Number.isFinite(parsed) ? parsed : 0);
+  }, [seenKey]);
+
+  useEffect(() => {
+    if (!seenKey || !onLeadsPage || leads.length === 0) return;
+    const maxId = Math.max(...leads.map((l) => l.id));
+    if (maxId > lastSeenLeadId) {
+      setLastSeenLeadId(maxId);
+      window.localStorage.setItem(seenKey, String(maxId));
+    }
+  }, [seenKey, onLeadsPage, leads, lastSeenLeadId]);
 
   const logout = useAdminLogout({
     mutation: {
@@ -44,9 +81,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   const navigation = [
-    { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-    { name: "Propiedades", href: "/admin/propiedades", icon: Home },
-    { name: "Leads", href: "/admin/leads", icon: Users },
+    { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, badge: 0 },
+    { name: "Propiedades", href: "/admin/propiedades", icon: Home, badge: 0 },
+    { name: "Leads", href: "/admin/leads", icon: Users, badge: newLeadsCount },
   ];
 
   return (
@@ -71,6 +108,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 >
                   <item.icon className="h-4 w-4" />
                   {item.name}
+                  {item.badge > 0 && (
+                    <span className="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">
+                      {item.badge > 99 ? "99+" : item.badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -122,11 +164,16 @@ export function AdminLayout({ children }: { children: ReactNode }) {
              <Link
                key={item.name}
                href={item.href}
-               className={`whitespace-nowrap text-sm font-medium ${
+               className={`relative whitespace-nowrap text-sm font-medium flex items-center gap-1.5 ${
                  location === item.href || location.startsWith(`${item.href}/`) ? "text-primary" : "text-muted-foreground"
                }`}
              >
                {item.name}
+               {item.badge > 0 && (
+                 <span className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                   {item.badge > 99 ? "99+" : item.badge}
+                 </span>
+               )}
              </Link>
            ))}
         </div>

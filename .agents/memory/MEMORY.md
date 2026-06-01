@@ -1,1 +1,2 @@
 - [Nullable enum codegen](nullable-enum-codegen.md) — orval bakes `| null` into nullable enum types but not the const; key label maps with NonNullable<>, type filters with the ListProperties* enum.
+- [shadcn Select in edit forms](shadcn-select-edit-forms.md) — async form.reset needs controlled `value=`, not `defaultValue=`, or the Select shows/saves a stale default.

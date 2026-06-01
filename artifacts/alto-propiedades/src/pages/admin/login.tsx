@@ -15,12 +15,7 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const hasRedirected = useRef(false);
 
-  const { data: user, isLoading: isCheckingSession, isSuccess } = useAdminMe({
-    query: {
-      retry: false,
-      refetchOnWindowFocus: false,
-    }
-  });
+  const { data: user, isLoading: isCheckingSession, isSuccess } = useAdminMe();
 
   useEffect(() => {
     if (isSuccess && user && !hasRedirected.current) {

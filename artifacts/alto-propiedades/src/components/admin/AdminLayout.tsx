@@ -12,12 +12,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const hasRedirected = useRef(false);
-  const { data: user, isLoading, isError } = useAdminMe({
-    query: {
-      retry: false,
-      refetchOnWindowFocus: false,
-    },
-  });
+  const { data: user, isLoading, isError } = useAdminMe();
 
   const logout = useAdminLogout({
     mutation: {

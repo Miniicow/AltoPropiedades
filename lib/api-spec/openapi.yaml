@@ -43,7 +43,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [casa, departamento, terreno, local_comercial, oficina, bodega]
+            enum: [casa, departamento, terreno, local_comercial, oficina, bodega, edificio, nave_industrial, hotel, mixto, rancho]
         - name: state
           in: query
           schema:
@@ -537,7 +537,7 @@ components:
           type: string
         propertyType:
           type: string
-          enum: [casa, departamento, terreno, local_comercial, oficina, bodega]
+          enum: [casa, departamento, terreno, local_comercial, oficina, bodega, edificio, nave_industrial, hotel, mixto, rancho]
         state:
           type: string
         city:
@@ -667,7 +667,7 @@ components:
           type: string
         propertyType:
           type: string
-          enum: [casa, departamento, terreno, local_comercial, oficina, bodega]
+          enum: [casa, departamento, terreno, local_comercial, oficina, bodega, edificio, nave_industrial, hotel, mixto, rancho]
         state:
           type: string
         city:
@@ -721,7 +721,7 @@ components:
           type: string
         propertyType:
           type: string
-          enum: [casa, departamento, terreno, local_comercial, oficina, bodega]
+          enum: [casa, departamento, terreno, local_comercial, oficina, bodega, edificio, nave_industrial, hotel, mixto, rancho]
         state:
           type: string
         city:

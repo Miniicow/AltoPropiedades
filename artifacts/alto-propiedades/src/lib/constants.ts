@@ -7,6 +7,11 @@ export const PROPERTY_TYPES: Record<PropertyPropertyType, string> = {
   [PropertyPropertyType.local_comercial]: "Local Comercial",
   [PropertyPropertyType.oficina]: "Oficina",
   [PropertyPropertyType.bodega]: "Bodega",
+  [PropertyPropertyType.edificio]: "Edificio",
+  [PropertyPropertyType.nave_industrial]: "Nave Industrial",
+  [PropertyPropertyType.hotel]: "Hotel",
+  [PropertyPropertyType.mixto]: "Mixto",
+  [PropertyPropertyType.rancho]: "Rancho",
 };
 
 export const JUDICIAL_STATUSES: Record<PropertyJudicialStatus, string> = {

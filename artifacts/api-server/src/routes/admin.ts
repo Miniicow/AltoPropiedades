@@ -18,6 +18,8 @@ import {
   AdminListLeadsQueryParams,
   AdminListLeadsResponse,
   AdminDeleteLeadParams,
+  CreatePropertyBodyPropertyType,
+  CreatePropertyBodyJudicialStatus,
 } from "@workspace/api-zod";
 
 declare module "express-session" {
@@ -373,8 +375,8 @@ const TEMPLATE_COLUMNS = [
   "destacada",
 ];
 
-const VALID_PROPERTY_TYPES = ["casa", "departamento", "terreno", "local_comercial", "oficina", "bodega"];
-const VALID_JUDICIAL_STATUSES = ["en_proceso", "adjudicado", "escriturado", "entrega_inmediata"];
+const VALID_PROPERTY_TYPES: string[] = Object.values(CreatePropertyBodyPropertyType);
+const VALID_JUDICIAL_STATUSES: string[] = Object.values(CreatePropertyBodyJudicialStatus);
 
 router.get("/admin/properties/template", async (req, res): Promise<void> => {
   if (!requireAdmin(req, res)) return;

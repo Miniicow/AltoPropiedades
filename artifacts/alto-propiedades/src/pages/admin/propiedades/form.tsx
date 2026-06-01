@@ -1,5 +1,5 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useGetProperty, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus } from "@workspace/api-client-react";
+import { useGetProperty, getGetPropertyQueryKey, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus } from "@workspace/api-client-react";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,7 +94,7 @@ export default function AdminPropiedadesForm() {
   const [uploadProgress, setUploadProgress] = useState("");
 
   const { data: property, isLoading: isLoadingProperty } = useGetProperty(propertyId, {
-    query: { enabled: isEditing }
+    query: { enabled: isEditing, queryKey: getGetPropertyQueryKey(propertyId) }
   });
 
   const createMutation = useAdminCreateProperty({

@@ -1,5 +1,5 @@
 import { Layout } from "@/components/layout/Layout";
-import { useGetProperty, useCreateLead } from "@workspace/api-client-react";
+import { useGetProperty, getGetPropertyQueryKey, useCreateLead } from "@workspace/api-client-react";
 import { useParams } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
@@ -103,6 +103,7 @@ export default function PropertyDetail() {
   const { data: property, isLoading, error } = useGetProperty(propertyId, {
     query: {
       enabled: !!propertyId && !isNaN(propertyId),
+      queryKey: getGetPropertyQueryKey(propertyId),
     }
   });
 

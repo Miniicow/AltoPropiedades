@@ -16,4 +16,9 @@ export const UpdatePropertyBodyPropertyType = {
   local_comercial: "local_comercial",
   oficina: "oficina",
   bodega: "bodega",
+  edificio: "edificio",
+  nave_industrial: "nave_industrial",
+  hotel: "hotel",
+  mixto: "mixto",
+  rancho: "rancho",
 } as const;

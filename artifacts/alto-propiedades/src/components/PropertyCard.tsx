@@ -81,6 +81,13 @@ export function PropertyCard({ property }: PropertyCardProps) {
             </>
           )}
 
+          {property.status === "vendido" && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/45">
+              <span className="rotate-[-8deg] rounded-md bg-red-600 px-6 py-2 text-lg font-extrabold uppercase tracking-widest text-white shadow-lg ring-2 ring-white/80">
+                Vendido
+              </span>
+            </div>
+          )}
           <div className="absolute top-3 left-3 flex flex-col gap-2">
             <Badge className="bg-secondary/95 text-secondary-foreground hover:bg-secondary backdrop-blur-sm shadow-sm font-medium text-xs rounded-full px-3">
               {JUDICIAL_STATUSES[property.judicialStatus]}

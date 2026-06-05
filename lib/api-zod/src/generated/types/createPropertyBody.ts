@@ -8,6 +8,7 @@
 import type { CreatePropertyBodyJudicialStatus } from "./createPropertyBodyJudicialStatus";
 import type { CreatePropertyBodyProductoVenta } from "./createPropertyBodyProductoVenta";
 import type { CreatePropertyBodyPropertyType } from "./createPropertyBodyPropertyType";
+import type { CreatePropertyBodyStatus } from "./createPropertyBodyStatus";
 
 export interface CreatePropertyBody {
   propertyCode: string;
@@ -44,4 +45,5 @@ export interface CreatePropertyBody {
   /** @nullable */
   longitude?: number | null;
   featured?: boolean;
+  status?: CreatePropertyBodyStatus;
 }

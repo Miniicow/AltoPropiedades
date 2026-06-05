@@ -529,6 +529,7 @@ components:
         - judicialStatus
         - images
         - featured
+        - status
         - createdAt
         - updatedAt
       properties:
@@ -587,6 +588,9 @@ components:
           type: ["number", "null"]
         featured:
           type: boolean
+        status:
+          type: string
+          enum: [activo, vendido]
         createdAt:
           type: string
           format: date-time
@@ -720,6 +724,9 @@ components:
           type: ["number", "null"]
         featured:
           type: boolean
+        status:
+          type: string
+          enum: [activo, vendido]
 
     UpdatePropertyBody:
       type: object
@@ -777,6 +784,9 @@ components:
           type: ["number", "null"]
         featured:
           type: boolean
+        status:
+          type: string
+          enum: [activo, vendido]
 
     CreateLeadBody:
       type: object

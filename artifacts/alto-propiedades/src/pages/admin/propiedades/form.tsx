@@ -1,5 +1,5 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useGetProperty, getGetPropertyQueryKey, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus, CreatePropertyBodyProductoVenta } from "@workspace/api-client-react";
+import { useGetProperty, getGetPropertyQueryKey, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus, CreatePropertyBodyProductoVenta, CreatePropertyBodyStatus } from "@workspace/api-client-react";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA } from "@/lib/constants";
+import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA, PROPERTY_STATUSES } from "@/lib/constants";
 import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
@@ -81,6 +81,7 @@ const propertySchema = z.object({
   images: z.array(z.string()).default([]),
   features: z.array(z.string()).default([]),
   featured: z.boolean().default(false),
+  status: z.nativeEnum(CreatePropertyBodyStatus).default(CreatePropertyBodyStatus.activo),
 });
 
 export default function AdminPropiedadesForm() {
@@ -144,6 +145,7 @@ export default function AdminPropiedadesForm() {
       images: [],
       features: [],
       featured: false,
+      status: CreatePropertyBodyStatus.activo,
     }
   });
 
@@ -291,18 +293,39 @@ export default function AdminPropiedadesForm() {
                   <h2 className="text-xl font-bold">Información Principal</h2>
                   <p className="text-sm text-muted-foreground">Datos generales de la propiedad.</p>
                 </div>
-                <FormField
-                  control={form.control}
-                  name="featured"
-                  render={({ field }) => (
-                    <FormItem className="flex items-center gap-2 space-y-0 bg-primary/5 p-3 rounded-lg border border-primary/20">
-                      <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                      <FormLabel className="font-bold text-primary cursor-pointer m-0">Destacar en Inicio</FormLabel>
-                    </FormItem>
-                  )}
-                />
+                <div className="flex items-center gap-3">
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center gap-2 space-y-0">
+                        <FormLabel className="m-0 text-sm font-medium">Estado</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {Object.entries(PROPERTY_STATUSES).map(([val, label]) => (
+                              <SelectItem key={val} value={val}>{label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="featured"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center gap-2 space-y-0 bg-primary/5 p-3 rounded-lg border border-primary/20">
+                        <FormControl>
+                          <Switch checked={field.value} onCheckedChange={field.onChange} />
+                        </FormControl>
+                        <FormLabel className="font-bold text-primary cursor-pointer m-0">Destacar en Inicio</FormLabel>
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">

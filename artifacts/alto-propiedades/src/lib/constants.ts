@@ -1,4 +1,4 @@
-import { PropertyPropertyType, PropertyJudicialStatus, CreatePropertyBodyProductoVenta } from "@workspace/api-client-react";
+import { PropertyPropertyType, PropertyJudicialStatus, CreatePropertyBodyProductoVenta, PropertyStatus } from "@workspace/api-client-react";
 
 export const PROPERTY_TYPES: Record<PropertyPropertyType, string> = {
   [PropertyPropertyType.casa]: "Casa",
@@ -20,6 +20,11 @@ export const JUDICIAL_STATUSES: Record<PropertyJudicialStatus, string> = {
   [PropertyJudicialStatus.escriturado]: "Escriturado",
   [PropertyJudicialStatus.entrega_inmediata]: "Escriturado y Entrega Inmediata",
   [PropertyJudicialStatus.en_ejecucion_fideicomiso]: "En Ejecución de Fideicomiso",
+};
+
+export const PROPERTY_STATUSES: Record<PropertyStatus, string> = {
+  [PropertyStatus.activo]: "Activo",
+  [PropertyStatus.vendido]: "Vendido",
 };
 
 export const PRODUCTO_VENTA: Record<NonNullable<CreatePropertyBodyProductoVenta>, string> = {

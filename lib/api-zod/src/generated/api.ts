@@ -121,6 +121,7 @@ export const ListPropertiesResponse = zod.object({
       latitude: zod.number().nullish(),
       longitude: zod.number().nullish(),
       featured: zod.boolean(),
+      status: zod.enum(["activo", "vendido"]),
       createdAt: zod.coerce.date(),
       updatedAt: zod.coerce.date(),
     }),
@@ -191,6 +192,7 @@ export const GetPropertyResponse = zod.object({
   latitude: zod.number().nullish(),
   longitude: zod.number().nullish(),
   featured: zod.boolean(),
+  status: zod.enum(["activo", "vendido"]),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -277,6 +279,7 @@ export const GetFeaturedPropertiesResponseItem = zod.object({
   latitude: zod.number().nullish(),
   longitude: zod.number().nullish(),
   featured: zod.boolean(),
+  status: zod.enum(["activo", "vendido"]),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -398,6 +401,7 @@ export const AdminListPropertiesResponse = zod.object({
       latitude: zod.number().nullish(),
       longitude: zod.number().nullish(),
       featured: zod.boolean(),
+      status: zod.enum(["activo", "vendido"]),
       createdAt: zod.coerce.date(),
       updatedAt: zod.coerce.date(),
     }),
@@ -463,6 +467,7 @@ export const AdminCreatePropertyBody = zod.object({
   latitude: zod.number().nullish(),
   longitude: zod.number().nullish(),
   featured: zod.boolean().optional(),
+  status: zod.enum(["activo", "vendido"]).optional(),
 });
 
 /**
@@ -529,6 +534,7 @@ export const AdminUpdatePropertyBody = zod.object({
   latitude: zod.number().nullish(),
   longitude: zod.number().nullish(),
   featured: zod.boolean().optional(),
+  status: zod.enum(["activo", "vendido"]).optional(),
 });
 
 export const AdminUpdatePropertyResponse = zod.object({
@@ -585,6 +591,7 @@ export const AdminUpdatePropertyResponse = zod.object({
   latitude: zod.number().nullish(),
   longitude: zod.number().nullish(),
   featured: zod.boolean(),
+  status: zod.enum(["activo", "vendido"]),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });

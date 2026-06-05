@@ -56,6 +56,14 @@ export const PropertyProductoVenta = {
   compraventa_con_posesion: "compraventa_con_posesion",
 } as const;
 
+export type PropertyStatus =
+  (typeof PropertyStatus)[keyof typeof PropertyStatus];
+
+export const PropertyStatus = {
+  activo: "activo",
+  vendido: "vendido",
+} as const;
+
 export interface Property {
   id: number;
   propertyCode: string;
@@ -93,6 +101,7 @@ export interface Property {
   /** @nullable */
   longitude?: number | null;
   featured: boolean;
+  status: PropertyStatus;
   createdAt: string;
   updatedAt: string;
 }
@@ -173,6 +182,14 @@ export const CreatePropertyBodyProductoVenta = {
   compraventa_con_posesion: "compraventa_con_posesion",
 } as const;
 
+export type CreatePropertyBodyStatus =
+  (typeof CreatePropertyBodyStatus)[keyof typeof CreatePropertyBodyStatus];
+
+export const CreatePropertyBodyStatus = {
+  activo: "activo",
+  vendido: "vendido",
+} as const;
+
 export interface CreatePropertyBody {
   propertyCode: string;
   title: string;
@@ -208,6 +225,7 @@ export interface CreatePropertyBody {
   /** @nullable */
   longitude?: number | null;
   featured?: boolean;
+  status?: CreatePropertyBodyStatus;
 }
 
 export type UpdatePropertyBodyPropertyType =
@@ -257,6 +275,14 @@ export const UpdatePropertyBodyProductoVenta = {
   compraventa_con_posesion: "compraventa_con_posesion",
 } as const;
 
+export type UpdatePropertyBodyStatus =
+  (typeof UpdatePropertyBodyStatus)[keyof typeof UpdatePropertyBodyStatus];
+
+export const UpdatePropertyBodyStatus = {
+  activo: "activo",
+  vendido: "vendido",
+} as const;
+
 export interface UpdatePropertyBody {
   propertyCode?: string;
   title?: string;
@@ -292,6 +318,7 @@ export interface UpdatePropertyBody {
   /** @nullable */
   longitude?: number | null;
   featured?: boolean;
+  status?: UpdatePropertyBodyStatus;
 }
 
 export interface CreateLeadBody {

@@ -8,6 +8,7 @@
 import type { PropertyJudicialStatus } from "./propertyJudicialStatus";
 import type { PropertyProductoVenta } from "./propertyProductoVenta";
 import type { PropertyPropertyType } from "./propertyPropertyType";
+import type { PropertyStatus } from "./propertyStatus";
 
 export interface Property {
   id: number;
@@ -46,6 +47,7 @@ export interface Property {
   /** @nullable */
   longitude?: number | null;
   featured: boolean;
+  status: PropertyStatus;
   createdAt: Date;
   updatedAt: Date;
 }

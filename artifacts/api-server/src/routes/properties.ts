@@ -39,6 +39,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     latitude: p.latitude ? Number(p.latitude) : null,
     longitude: p.longitude ? Number(p.longitude) : null,
     featured: p.featured,
+    status: p.status,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   };

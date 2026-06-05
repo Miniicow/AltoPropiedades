@@ -1,12 +1,13 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useAdminListProperties, useAdminDeleteProperty, getAdminListPropertiesQueryKey } from "@workspace/api-client-react";
+import { useAdminListProperties, useAdminDeleteProperty, useAdminUpdateProperty, getAdminListPropertiesQueryKey, type Property, UpdatePropertyBodyStatus } from "@workspace/api-client-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Plus, Edit, Trash2, MapPin, Upload, Download, FileSpreadsheet, Loader2, CheckCircle2, XCircle, FileText } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/format";
-import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
+import { PROPERTY_TYPES, JUDICIAL_STATUSES, PROPERTY_STATUSES } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -42,6 +43,39 @@ interface BatchResponse {
   created: number;
   errors: number;
   results: BatchResult[];
+}
+
+function StatusSelect({ property }: { property: Property }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const updateMutation = useAdminUpdateProperty({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getAdminListPropertiesQueryKey() });
+      },
+      onError: () => toast({ title: "Error al cambiar el estado", variant: "destructive" }),
+    },
+  });
+
+  return (
+    <Select
+      value={property.status}
+      onValueChange={(value) =>
+        updateMutation.mutate({ id: property.id, data: { status: value as UpdatePropertyBodyStatus } })
+      }
+    >
+      <SelectTrigger
+        className={`h-8 w-[120px] ${property.status === "vendido" ? "border-red-300 bg-red-50 text-red-700" : "border-emerald-300 bg-emerald-50 text-emerald-700"}`}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {Object.entries(PROPERTY_STATUSES).map(([val, label]) => (
+          <SelectItem key={val} value={val}>{label}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
 
 export default function AdminPropiedades() {
@@ -152,6 +186,7 @@ export default function AdminPropiedades() {
               <TableHead>Propiedad</TableHead>
               <TableHead>Tipo</TableHead>
               <TableHead>Estatus</TableHead>
+              <TableHead>Estado</TableHead>
               <TableHead className="text-right">Precio</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
@@ -161,6 +196,7 @@ export default function AdminPropiedades() {
               Array(5).fill(0).map((_, i) => (
                 <TableRow key={i}>
                   <TableCell><Skeleton className="h-12 w-full" /></TableCell>
+                  <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24 ml-auto" /></TableCell>
@@ -184,6 +220,9 @@ export default function AdminPropiedades() {
                     <Badge variant="secondary" className="bg-secondary/10 text-secondary hover:bg-secondary/20">
                       {JUDICIAL_STATUSES[prop.judicialStatus]}
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <StatusSelect property={prop} />
                   </TableCell>
                   <TableCell className="text-right font-medium">
                     {formatCurrency(prop.price)}
@@ -214,7 +253,7 @@ export default function AdminPropiedades() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                   No hay propiedades registradas.
                 </TableCell>
               </TableRow>

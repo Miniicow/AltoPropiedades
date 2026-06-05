@@ -1,7 +1,7 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useGetPropertiesSummary } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Building2, MapPin, Tag } from "lucide-react";
+import { Building2, MapPin, Tag, CheckCircle2, BadgeCheck } from "lucide-react";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -42,9 +42,29 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
           
+          <Card className="border-l-4 border-l-emerald-500">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-sm font-medium">Propiedades Activas</CardTitle>
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{summary?.activeProperties || 0}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-l-4 border-l-red-500">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-sm font-medium">Propiedades Vendidas</CardTitle>
+              <BadgeCheck className="h-4 w-4 text-red-500" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{summary?.soldProperties || 0}</div>
+            </CardContent>
+          </Card>
+
           <Card className="border-l-4 border-l-secondary">
             <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium">Estados Activos</CardTitle>
+              <CardTitle className="text-sm font-medium">Estados con Propiedades</CardTitle>
               <MapPin className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>

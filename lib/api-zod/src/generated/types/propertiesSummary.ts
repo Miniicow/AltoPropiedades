@@ -11,6 +11,8 @@ import type { PropertiesSummaryByTypeItem } from "./propertiesSummaryByTypeItem"
 
 export interface PropertiesSummary {
   totalProperties: number;
+  activeProperties: number;
+  soldProperties: number;
   byType: PropertiesSummaryByTypeItem[];
   byState: PropertiesSummaryByStateItem[];
   byStatus: PropertiesSummaryByStatusItem[];

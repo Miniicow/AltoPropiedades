@@ -202,6 +202,8 @@ export const GetPropertyResponse = zod.object({
  */
 export const GetPropertiesSummaryResponse = zod.object({
   totalProperties: zod.number(),
+  activeProperties: zod.number(),
+  soldProperties: zod.number(),
   byType: zod.array(
     zod.object({
       type: zod.string(),

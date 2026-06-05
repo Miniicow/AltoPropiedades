@@ -109,9 +109,19 @@ router.get("/properties/summary", async (_req, res): Promise<void> => {
     .from(propertiesTable)
     .groupBy(propertiesTable.judicialStatus);
 
+  const byPropertyStatus = await db
+    .select({ status: propertiesTable.status, count: count() })
+    .from(propertiesTable)
+    .groupBy(propertiesTable.status);
+
+  const activeProperties = byPropertyStatus.find((s) => s.status === "activo")?.count ?? 0;
+  const soldProperties = byPropertyStatus.find((s) => s.status === "vendido")?.count ?? 0;
+
   res.json(
     GetPropertiesSummaryResponse.parse({
       totalProperties: totalResult?.count ?? 0,
+      activeProperties,
+      soldProperties,
       byType,
       byState,
       byStatus,

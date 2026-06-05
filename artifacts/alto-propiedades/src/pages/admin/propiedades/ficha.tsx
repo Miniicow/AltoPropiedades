@@ -119,6 +119,28 @@ export default function AdminPropiedadFicha() {
               </div>
             </div>
 
+            {/* Location */}
+            <div className="ficha-page-break mb-6 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[hsl(180,70%,18%)]">
+                Ubicación
+              </h3>
+              {property.latitude != null && property.longitude != null && (
+                <DataRow label="Coordenadas" value={`${property.latitude}, ${property.longitude}`} />
+              )}
+              {property.mapsUrl ? (
+                <DataRow
+                  label="Mapa"
+                  value={
+                    <a href={property.mapsUrl} className="text-[hsl(180,70%,18%)] underline" target="_blank" rel="noreferrer">
+                      Ver ubicación
+                    </a>
+                  }
+                />
+              ) : (
+                <DataRow label="Mapa" value="No disponible" />
+              )}
+            </div>
+
             {/* Key features grid */}
             <div className="ficha-page-break mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
               {property.bedrooms != null && <Feature icon={BedDouble} label="Recámaras" value={property.bedrooms} />}
@@ -194,29 +216,6 @@ export default function AdminPropiedadFicha() {
                 </div>
               </div>
             )}
-            {/* Location */}
-            <div className="ficha-page-break mt-6 border-t border-gray-200 pt-4">
-              <div>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[hsl(180,70%,18%)]">
-                  Ubicación
-                </h3>
-                {property.latitude != null && property.longitude != null && (
-                  <DataRow label="Coordenadas" value={`${property.latitude}, ${property.longitude}`} />
-                )}
-                {property.mapsUrl ? (
-                  <DataRow
-                    label="Mapa"
-                    value={
-                      <a href={property.mapsUrl} className="text-[hsl(180,70%,18%)] underline" target="_blank" rel="noreferrer">
-                        Ver ubicación
-                      </a>
-                    }
-                  />
-                ) : (
-                  <DataRow label="Mapa" value="No disponible" />
-                )}
-              </div>
-            </div>
           </div>
 
           {/* Footer */}

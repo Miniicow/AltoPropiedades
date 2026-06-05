@@ -4,9 +4,25 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Building2, MapPin, Tag, CheckCircle2, BadgeCheck } from "lucide-react";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Bar, BarChart, XAxis, YAxis, LabelList, CartesianGrid } from "recharts";
 
 export default function AdminDashboard() {
   const { data: summary, isLoading } = useGetPropertiesSummary();
+
+  const byTypeData = [...(summary?.byType ?? [])]
+    .map((item) => ({
+      label: PROPERTY_TYPES[item.type as keyof typeof PROPERTY_TYPES] || item.type,
+      count: item.count,
+    }))
+    .sort((a, b) => b.count - a.count);
+
+  const byStatusData = [...(summary?.byStatus ?? [])]
+    .map((item) => ({
+      label: JUDICIAL_STATUSES[item.status as keyof typeof JUDICIAL_STATUSES] || item.status,
+      count: item.count,
+    }))
+    .sort((a, b) => b.count - a.count);
 
   if (isLoading) {
     return (
@@ -82,19 +98,36 @@ export default function AdminDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {summary?.byType.map((item) => (
-                  <div key={item.type} className="flex items-center">
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {PROPERTY_TYPES[item.type as keyof typeof PROPERTY_TYPES] || item.type}
-                      </p>
-                    </div>
-                    <div className="font-bold">{item.count}</div>
-                  </div>
-                ))}
-                {!summary?.byType.length && <p className="text-sm text-muted-foreground">Sin datos</p>}
-              </div>
+              {byTypeData.length ? (
+                <ChartContainer
+                  config={{ count: { label: "Propiedades", color: "hsl(var(--primary))" } }}
+                  className="w-full"
+                  style={{ height: Math.max(byTypeData.length * 44, 120) }}
+                >
+                  <BarChart
+                    data={byTypeData}
+                    layout="vertical"
+                    margin={{ left: 8, right: 32, top: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+                    <XAxis type="number" allowDecimals={false} hide />
+                    <YAxis
+                      type="category"
+                      dataKey="label"
+                      width={130}
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fontSize: 12 }}
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar dataKey="count" fill="var(--color-count)" radius={[0, 4, 4, 0]}>
+                      <LabelList dataKey="count" position="right" className="fill-foreground text-xs font-semibold" />
+                    </Bar>
+                  </BarChart>
+                </ChartContainer>
+              ) : (
+                <p className="text-sm text-muted-foreground">Sin datos</p>
+              )}
             </CardContent>
           </Card>
 
@@ -106,19 +139,36 @@ export default function AdminDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {summary?.byStatus.map((item) => (
-                  <div key={item.status} className="flex items-center">
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {JUDICIAL_STATUSES[item.status as keyof typeof JUDICIAL_STATUSES] || item.status}
-                      </p>
-                    </div>
-                    <div className="font-bold">{item.count}</div>
-                  </div>
-                ))}
-                {!summary?.byStatus.length && <p className="text-sm text-muted-foreground">Sin datos</p>}
-              </div>
+              {byStatusData.length ? (
+                <ChartContainer
+                  config={{ count: { label: "Propiedades", color: "hsl(var(--secondary))" } }}
+                  className="w-full"
+                  style={{ height: Math.max(byStatusData.length * 44, 120) }}
+                >
+                  <BarChart
+                    data={byStatusData}
+                    layout="vertical"
+                    margin={{ left: 8, right: 32, top: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+                    <XAxis type="number" allowDecimals={false} hide />
+                    <YAxis
+                      type="category"
+                      dataKey="label"
+                      width={130}
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fontSize: 12 }}
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar dataKey="count" fill="var(--color-count)" radius={[0, 4, 4, 0]}>
+                      <LabelList dataKey="count" position="right" className="fill-foreground text-xs font-semibold" />
+                    </Bar>
+                  </BarChart>
+                </ChartContainer>
+              ) : (
+                <p className="text-sm text-muted-foreground">Sin datos</p>
+              )}
             </CardContent>
           </Card>
         </div>

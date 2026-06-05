@@ -194,17 +194,8 @@ export default function AdminPropiedadFicha() {
                 </div>
               </div>
             )}
-            {/* Registration / technical data */}
-            <div className="ficha-page-break mt-6 grid grid-cols-1 gap-x-10 gap-y-1 border-t border-gray-200 pt-4 sm:grid-cols-2">
-              <div>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[hsl(180,70%,18%)]">
-                  Datos de Registro
-                </h3>
-                <DataRow label="Código" value={property.propertyCode} />
-                <DataRow label="Destacada" value={property.featured ? "Sí" : "No"} />
-                <DataRow label="Fecha de registro" value={formatDate(property.createdAt)} />
-                <DataRow label="Última actualización" value={formatDate(property.updatedAt)} />
-              </div>
+            {/* Location */}
+            <div className="ficha-page-break mt-6 border-t border-gray-200 pt-4">
               <div>
                 <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[hsl(180,70%,18%)]">
                   Ubicación

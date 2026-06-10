@@ -1,11 +1,11 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useGetProperty } from "@workspace/api-client-react";
+import { useAdminGetProperty } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link, useParams } from "wouter";
 import { useEffect } from "react";
 import { ArrowLeft, Printer, MapPin, BedDouble, Bath, Car, Maximize, LandPlot } from "lucide-react";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency, formatPrice, formatDate } from "@/lib/format";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA } from "@/lib/constants";
 
 function DataRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -30,7 +30,7 @@ function Feature({ icon: Icon, label, value }: { icon: typeof BedDouble; label: 
 export default function AdminPropiedadFicha() {
   const params = useParams();
   const propertyId = Number(params.id);
-  const { data: property, isLoading, error } = useGetProperty(propertyId);
+  const { data: property, isLoading, error } = useAdminGetProperty(propertyId);
 
   useEffect(() => {
     document.body.classList.add("ficha-active");
@@ -107,10 +107,10 @@ export default function AdminPropiedadFicha() {
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                {property.originalPrice && property.originalPrice > property.price && (
+                {property.originalPrice && property.price != null && property.originalPrice > property.price && (
                   <p className="text-sm text-gray-400 line-through">{formatCurrency(property.originalPrice)}</p>
                 )}
-                <p className="text-3xl font-extrabold text-[hsl(180,70%,18%)]">{formatCurrency(property.price)}</p>
+                <p className="text-3xl font-extrabold text-[hsl(180,70%,18%)]">{formatPrice(property.price)}</p>
                 {property.discount != null && property.discount > 0 && (
                   <span className="mt-1 inline-block rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">
                     -{property.discount}% de descuento
@@ -169,7 +169,7 @@ export default function AdminPropiedadFicha() {
                 {property.productoVenta && (
                   <DataRow label="Producto de venta" value={PRODUCTO_VENTA[property.productoVenta]} />
                 )}
-                <DataRow label="Precio de venta" value={formatCurrency(property.price)} />
+                <DataRow label="Precio de venta" value={formatPrice(property.price)} />
                 {property.originalPrice != null && (
                   <DataRow label="Precio original" value={formatCurrency(property.originalPrice)} />
                 )}

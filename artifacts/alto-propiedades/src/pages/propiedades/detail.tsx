@@ -3,7 +3,7 @@ import { useGetProperty, getGetPropertyQueryKey, useCreateLead } from "@workspac
 import { useParams } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA } from "@/lib/constants";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency, formatPrice, formatDate } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Bed, Bath, Maximize, CheckCircle2, ChevronLeft, ChevronRight, Building, ArrowRight, X } from "lucide-react";
 import { Link } from "wouter";
@@ -409,7 +409,7 @@ export default function PropertyDetail() {
                   <CardTitle className="text-sm text-muted-foreground font-normal">Precio de Oportunidad</CardTitle>
                   <div className="mt-2">
                     <div className="text-3xl md:text-4xl font-bold text-primary mb-1">
-                      {formatCurrency(property.price)}
+                      {formatPrice(property.price)}
                     </div>
                     {property.originalPrice && property.discount && (
                       <div className="flex items-center justify-between text-sm">

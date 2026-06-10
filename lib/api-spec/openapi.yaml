@@ -303,6 +303,35 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
   /admin/properties/{id}:
+    get:
+      operationId: adminGetProperty
+      tags: [admin]
+      summary: Get a property (admin, includes drafts)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Property not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
     patch:
       operationId: adminUpdateProperty
       tags: [admin]
@@ -525,7 +554,6 @@ components:
         - state
         - city
         - address
-        - price
         - judicialStatus
         - images
         - featured
@@ -551,7 +579,7 @@ components:
         address:
           type: string
         price:
-          type: number
+          type: ["number", "null"]
         originalPrice:
           type: ["number", "null"]
         discount:
@@ -674,7 +702,6 @@ components:
         - state
         - city
         - address
-        - price
         - judicialStatus
       properties:
         propertyCode:
@@ -693,7 +720,7 @@ components:
         address:
           type: string
         price:
-          type: number
+          type: ["number", "null"]
         originalPrice:
           type: ["number", "null"]
         discount:
@@ -753,7 +780,7 @@ components:
         address:
           type: string
         price:
-          type: number
+          type: ["number", "null"]
         originalPrice:
           type: ["number", "null"]
         discount:

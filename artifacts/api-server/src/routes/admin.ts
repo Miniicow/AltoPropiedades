@@ -11,6 +11,7 @@ import {
   AdminMeResponse,
   AdminListPropertiesQueryParams,
   AdminListPropertiesResponse,
+  AdminGetPropertyResponse,
   AdminCreatePropertyBody,
   AdminUpdatePropertyParams,
   AdminUpdatePropertyBody,
@@ -47,7 +48,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     state: p.state,
     city: p.city,
     address: p.address,
-    price: Number(p.price),
+    price: p.price != null ? Number(p.price) : null,
     originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
     discount: p.discount ? Number(p.discount) : null,
     bedrooms: p.bedrooms,
@@ -193,7 +194,7 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
       state: data.state,
       city: data.city,
       address: data.address,
-      price: String(data.price),
+      price: data.price != null ? String(data.price) : null,
       originalPrice: data.originalPrice ? String(data.originalPrice) : null,
       discount: data.discount ? String(data.discount) : null,
       bedrooms: data.bedrooms ?? null,
@@ -214,6 +215,30 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
     .returning();
 
   res.status(201).json(formatProperty(property));
+});
+
+router.get("/admin/properties/:id", async (req, res): Promise<void> => {
+  if (!requireAdmin(req, res)) return;
+
+  const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = parseInt(raw, 10);
+
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+
+  const [property] = await db
+    .select()
+    .from(propertiesTable)
+    .where(eq(propertiesTable.id, id));
+
+  if (!property) {
+    res.status(404).json({ error: "Property not found" });
+    return;
+  }
+
+  res.json(AdminGetPropertyResponse.parse(formatProperty(property)));
 });
 
 router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
@@ -243,7 +268,7 @@ router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
   if (data.state !== undefined) updateData.state = data.state;
   if (data.city !== undefined) updateData.city = data.city;
   if (data.address !== undefined) updateData.address = data.address;
-  if (data.price !== undefined) updateData.price = String(data.price);
+  if (data.price !== undefined) updateData.price = data.price != null ? String(data.price) : null;
   if (data.originalPrice !== undefined) updateData.originalPrice = data.originalPrice ? String(data.originalPrice) : null;
   if (data.discount !== undefined) updateData.discount = data.discount != null ? String(data.discount) : null;
   if (data.bedrooms !== undefined) updateData.bedrooms = data.bedrooms;
@@ -499,7 +524,7 @@ router.get("/admin/properties/template", async (req, res): Promise<void> => {
     ["ciudad", "Ciudad o municipio", "Sí", "Texto libre"],
     ["direccion", "Dirección o colonia", "Sí", "Texto libre"],
     ["enlace_google_maps", "URL de Google Maps", "No", "URL válida o vacío"],
-    ["precio", "Precio de venta", "Sí", "Número"],
+    ["precio", "Precio de venta", "No", "Número o vacío (sin precio queda como borrador)"],
     ["valor_comercial", "Valor comercial original", "No", "Número o vacío"],
     ["descuento_porcentaje", "Porcentaje de descuento", "No", "Número o vacío"],
     ["recamaras", "Número de recámaras", "No", "Número o vacío"],
@@ -610,7 +635,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       const city = toText(row.ciudad);
       const address = toText(row.direccion);
       const mapsUrl = toText(row.enlace_google_maps) || null;
-      const price = toNumber(row.precio);
+      const price = toOptionalNumber(row.precio);
       const judicialStatus = toText(row.estatus_juridico).toLowerCase();
       const productoVenta = toText(row.producto_venta).toLowerCase() || null;
 
@@ -621,7 +646,6 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
       if (!state) throw new Error("Falta el estado");
       if (!city) throw new Error("Falta la ciudad");
       if (!address) throw new Error("Falta la dirección");
-      if (isNaN(price) || price <= 0) throw new Error("El precio debe ser un número mayor a 0");
       if (!VALID_JUDICIAL_STATUSES.includes(judicialStatus)) throw new Error(`Estatus jurídico inválido: "${row.estatus_juridico}". Valores: ${VALID_JUDICIAL_STATUSES.join(", ")}`);
       if (productoVenta && !VALID_PRODUCTO_VENTA.includes(productoVenta)) throw new Error(`Producto de venta inválido: "${row.producto_venta}". Valores: ${VALID_PRODUCTO_VENTA.join(", ")}`);
 
@@ -653,7 +677,7 @@ router.post("/admin/properties/batch", upload.single("file"), async (req, res): 
         mapsUrl,
         latitude: coords ? String(coords.latitude) : null,
         longitude: coords ? String(coords.longitude) : null,
-        price: String(price),
+        price: price != null ? String(price) : null,
         originalPrice: originalPrice != null ? String(originalPrice) : null,
         discount: discount != null ? String(discount) : null,
         bedrooms,

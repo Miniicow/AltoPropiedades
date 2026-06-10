@@ -1,11 +1,11 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useGetProperty, getGetPropertyQueryKey, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus, CreatePropertyBodyProductoVenta, CreatePropertyBodyStatus } from "@workspace/api-client-react";
+import { useAdminGetProperty, getAdminGetPropertyQueryKey, useAdminCreateProperty, useAdminUpdateProperty, useRequestUploadUrl, CreatePropertyBodyPropertyType, CreatePropertyBodyJudicialStatus, CreatePropertyBodyProductoVenta, CreatePropertyBodyStatus } from "@workspace/api-client-react";
 import { useParams, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -68,7 +68,7 @@ const propertySchema = z.object({
   city: z.string().min(2, "Ciudad requerida"),
   address: z.string().min(5, "Dirección requerida"),
   mapsUrl: z.string().url("Enlace inválido").optional().or(z.literal("")),
-  price: z.coerce.number().min(1, "Precio requerido"),
+  price: z.coerce.number().positive("El precio debe ser mayor a 0").nullable(),
   originalPrice: z.coerce.number().optional().nullable(),
   discount: z.coerce.number().optional().nullable(),
   bedrooms: z.coerce.number().optional().nullable(),
@@ -95,8 +95,8 @@ export default function AdminPropiedadesForm() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
 
-  const { data: property, isLoading: isLoadingProperty } = useGetProperty(propertyId, {
-    query: { enabled: isEditing, queryKey: getGetPropertyQueryKey(propertyId) }
+  const { data: property, isLoading: isLoadingProperty } = useAdminGetProperty(propertyId, {
+    query: { enabled: isEditing, queryKey: getAdminGetPropertyQueryKey(propertyId) }
   });
 
   const createMutation = useAdminCreateProperty({
@@ -132,7 +132,7 @@ export default function AdminPropiedadesForm() {
       city: "",
       address: "",
       mapsUrl: "",
-      price: 0,
+      price: null,
       originalPrice: null,
       discount: null,
       bedrooms: null,
@@ -466,7 +466,12 @@ export default function AdminPropiedadesForm() {
               </div>
               <div className="grid gap-6 md:grid-cols-3">
                 <FormField control={form.control} name="price" render={({ field }) => (
-                  <FormItem><FormLabel>Precio de Venta</FormLabel><FormControl><CurrencyInput value={field.value} onChange={(v) => field.onChange(v ?? 0)} placeholder="Ej: 2,500,000" /></FormControl><FormMessage /></FormItem>
+                  <FormItem>
+                    <FormLabel>Precio de Venta (Opcional)</FormLabel>
+                    <FormControl><CurrencyInput value={field.value} onChange={(v) => field.onChange(v ?? null)} placeholder="Ej: 2,500,000" /></FormControl>
+                    <FormDescription>Sin precio, la propiedad se guarda como borrador y no se publica.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
                 )}/>
                 <FormField control={form.control} name="originalPrice" render={({ field }) => (
                   <FormItem><FormLabel>Valor Comercial (Opcional)</FormLabel><FormControl><CurrencyInput value={field.value} onChange={field.onChange} placeholder="Ej: 3,500,000" /></FormControl><FormMessage /></FormItem>

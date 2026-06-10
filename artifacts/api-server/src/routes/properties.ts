@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, ilike, gte, lte, sql, count } from "drizzle-orm";
+import { eq, and, ilike, gte, lte, sql, count, isNotNull } from "drizzle-orm";
 import { db, propertiesTable } from "@workspace/db";
 import {
   ListPropertiesQueryParams,
@@ -23,7 +23,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     state: p.state,
     city: p.city,
     address: p.address,
-    price: Number(p.price),
+    price: p.price != null ? Number(p.price) : null,
     originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
     discount: p.discount ? Number(p.discount) : null,
     bedrooms: p.bedrooms,
@@ -54,7 +54,7 @@ router.get("/properties", async (req, res): Promise<void> => {
 
   const { propertyType, state, judicialStatus, productoVenta, search, minPrice, maxPrice, page = 1, limit = 12 } = parsed.data;
 
-  const conditions = [];
+  const conditions = [isNotNull(propertiesTable.price)];
   if (propertyType) conditions.push(eq(propertiesTable.propertyType, propertyType));
   if (state) conditions.push(eq(propertiesTable.state, state));
   if (judicialStatus) conditions.push(eq(propertiesTable.judicialStatus, judicialStatus));
@@ -133,7 +133,7 @@ router.get("/properties/featured", async (_req, res): Promise<void> => {
   const featured = await db
     .select()
     .from(propertiesTable)
-    .where(eq(propertiesTable.featured, true))
+    .where(and(eq(propertiesTable.featured, true), isNotNull(propertiesTable.price)))
     .limit(6);
 
   res.json(GetFeaturedPropertiesResponse.parse(featured.map(formatProperty)));
@@ -143,6 +143,7 @@ router.get("/properties/states", async (_req, res): Promise<void> => {
   const states = await db
     .selectDistinct({ state: propertiesTable.state })
     .from(propertiesTable)
+    .where(isNotNull(propertiesTable.price))
     .orderBy(propertiesTable.state);
 
   res.json(GetAvailableStatesResponse.parse(states.map((s) => s.state)));
@@ -163,7 +164,7 @@ router.get("/properties/:id", async (req, res): Promise<void> => {
     .from(propertiesTable)
     .where(eq(propertiesTable.id, id));
 
-  if (!property) {
+  if (!property || property.price == null) {
     res.status(404).json({ error: "Property not found" });
     return;
   }

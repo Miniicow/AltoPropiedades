@@ -207,7 +207,14 @@ export default function AdminPropiedades() {
               data.properties.map((prop) => (
                 <TableRow key={prop.id}>
                   <TableCell>
-                    <div className="font-medium truncate max-w-[300px]">{prop.title}</div>
+                    <div className="flex items-center gap-2">
+                      <div className="font-medium truncate max-w-[300px]">{prop.title}</div>
+                      {prop.price == null && (
+                        <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700 shrink-0">
+                          Borrador
+                        </Badge>
+                      )}
+                    </div>
                     <div className="text-sm text-muted-foreground flex items-center gap-1 mt-1 truncate max-w-[300px]">
                       <MapPin className="h-3 w-3" />
                       {prop.city}, {prop.state}
@@ -225,7 +232,7 @@ export default function AdminPropiedades() {
                     <StatusSelect property={prop} />
                   </TableCell>
                   <TableCell className="text-right font-medium">
-                    {formatCurrency(prop.price)}
+                    {prop.price != null ? formatCurrency(prop.price) : <span className="text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">

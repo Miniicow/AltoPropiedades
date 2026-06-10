@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Bed, Bath, Maximize, TrendingDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "wouter";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatPrice } from "@/lib/format";
 import { useState, useCallback } from "react";
 
 interface PropertyCardProps {
@@ -160,7 +160,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-xl font-bold text-foreground">
-                      {formatCurrency(property.price)}
+                      {formatPrice(property.price)}
                     </span>
                     <Badge className="text-[10px] px-1.5 py-0 h-5 flex items-center gap-0.5 rounded-full bg-emerald-700 text-white hover:bg-emerald-700">
                       <TrendingDown className="h-3 w-3" />
@@ -170,7 +170,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 </div>
               ) : (
                 <span className="text-xl font-bold text-foreground">
-                  {formatCurrency(property.price)}
+                  {formatPrice(property.price)}
                 </span>
               )}
             </div>

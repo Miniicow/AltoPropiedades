@@ -11,7 +11,7 @@ export const propertiesTable = pgTable("properties", {
   state: text("state").notNull(),
   city: text("city").notNull(),
   address: text("address").notNull(),
-  price: numeric("price", { precision: 12, scale: 2 }).notNull(),
+  price: numeric("price", { precision: 12, scale: 2 }),
   originalPrice: numeric("original_price", { precision: 12, scale: 2 }),
   discount: numeric("discount", { precision: 5, scale: 2 }),
   bedrooms: integer("bedrooms"),

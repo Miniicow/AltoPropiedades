@@ -88,7 +88,7 @@ export const ListPropertiesResponse = zod.object({
       state: zod.string(),
       city: zod.string(),
       address: zod.string(),
-      price: zod.number(),
+      price: zod.number().nullish(),
       originalPrice: zod.number().nullish(),
       discount: zod.number().nullish(),
       bedrooms: zod.number().nullish(),
@@ -159,7 +159,7 @@ export const GetPropertyResponse = zod.object({
   state: zod.string(),
   city: zod.string(),
   address: zod.string(),
-  price: zod.number(),
+  price: zod.number().nullish(),
   originalPrice: zod.number().nullish(),
   discount: zod.number().nullish(),
   bedrooms: zod.number().nullish(),
@@ -248,7 +248,7 @@ export const GetFeaturedPropertiesResponseItem = zod.object({
   state: zod.string(),
   city: zod.string(),
   address: zod.string(),
-  price: zod.number(),
+  price: zod.number().nullish(),
   originalPrice: zod.number().nullish(),
   discount: zod.number().nullish(),
   bedrooms: zod.number().nullish(),
@@ -370,7 +370,7 @@ export const AdminListPropertiesResponse = zod.object({
       state: zod.string(),
       city: zod.string(),
       address: zod.string(),
-      price: zod.number(),
+      price: zod.number().nullish(),
       originalPrice: zod.number().nullish(),
       discount: zod.number().nullish(),
       bedrooms: zod.number().nullish(),
@@ -436,7 +436,7 @@ export const AdminCreatePropertyBody = zod.object({
   state: zod.string(),
   city: zod.string(),
   address: zod.string(),
-  price: zod.number(),
+  price: zod.number().nullish(),
   originalPrice: zod.number().nullish(),
   discount: zod.number().nullish(),
   bedrooms: zod.number().nullish(),
@@ -473,6 +473,72 @@ export const AdminCreatePropertyBody = zod.object({
 });
 
 /**
+ * @summary Get a property (admin, includes drafts)
+ */
+export const AdminGetPropertyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminGetPropertyResponse = zod.object({
+  id: zod.number(),
+  propertyCode: zod.string(),
+  title: zod.string(),
+  description: zod.string(),
+  propertyType: zod.enum([
+    "casa",
+    "departamento",
+    "terreno",
+    "local_comercial",
+    "oficina",
+    "bodega",
+    "edificio",
+    "nave_industrial",
+    "hotel",
+    "mixto",
+    "rancho",
+  ]),
+  state: zod.string(),
+  city: zod.string(),
+  address: zod.string(),
+  price: zod.number().nullish(),
+  originalPrice: zod.number().nullish(),
+  discount: zod.number().nullish(),
+  bedrooms: zod.number().nullish(),
+  bathrooms: zod.number().nullish(),
+  parkingSpaces: zod.number().nullish(),
+  areaSqm: zod.number().nullish(),
+  lotSizeSqm: zod.number().nullish(),
+  judicialStatus: zod.enum([
+    "en_proceso",
+    "adjudicado",
+    "escriturado",
+    "entrega_inmediata",
+    "en_ejecucion_fideicomiso",
+  ]),
+  productoVenta: zod
+    .union([
+      zod.literal("cesion_derechos_litigiosa"),
+      zod.literal("cesion_derechos_adjudicatarios"),
+      zod.literal("cesion_derechos_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_cobro_fideicomisarios"),
+      zod.literal("cesion_derechos_credito_litigio_fideicomisarios"),
+      zod.literal("compraventa_sin_posesion"),
+      zod.literal("compraventa_con_posesion"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  images: zod.array(zod.string()),
+  features: zod.array(zod.string()).nullish(),
+  mapsUrl: zod.string().nullish(),
+  latitude: zod.number().nullish(),
+  longitude: zod.number().nullish(),
+  featured: zod.boolean(),
+  status: zod.enum(["activo", "vendido"]),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
  * @summary Update a property
  */
 export const AdminUpdatePropertyParams = zod.object({
@@ -501,7 +567,7 @@ export const AdminUpdatePropertyBody = zod.object({
   state: zod.string().optional(),
   city: zod.string().optional(),
   address: zod.string().optional(),
-  price: zod.number().optional(),
+  price: zod.number().nullish(),
   originalPrice: zod.number().nullish(),
   discount: zod.number().nullish(),
   bedrooms: zod.number().nullish(),
@@ -560,7 +626,7 @@ export const AdminUpdatePropertyResponse = zod.object({
   state: zod.string(),
   city: zod.string(),
   address: zod.string(),
-  price: zod.number(),
+  price: zod.number().nullish(),
   originalPrice: zod.number().nullish(),
   discount: zod.number().nullish(),
   bedrooms: zod.number().nullish(),

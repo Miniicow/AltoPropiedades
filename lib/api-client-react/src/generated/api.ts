@@ -1035,6 +1035,93 @@ export const useAdminCreateProperty = <
 };
 
 /**
+ * @summary Get a property (admin, includes drafts)
+ */
+export const getAdminGetPropertyUrl = (id: number) => {
+  return `/api/admin/properties/${id}`;
+};
+
+export const adminGetProperty = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Property> => {
+  return customFetch<Property>(getAdminGetPropertyUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminGetPropertyQueryKey = (id: number) => {
+  return [`/api/admin/properties/${id}`] as const;
+};
+
+export const getAdminGetPropertyQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetProperty>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof adminGetProperty>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminGetPropertyQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetProperty>>
+  > = ({ signal }) => adminGetProperty(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetProperty>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type AdminGetPropertyQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetProperty>>
+>;
+export type AdminGetPropertyQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Get a property (admin, includes drafts)
+ */
+
+export function useAdminGetProperty<
+  TData = Awaited<ReturnType<typeof adminGetProperty>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof adminGetProperty>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminGetPropertyQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Update a property
  */
 export const getAdminUpdatePropertyUrl = (id: number) => {

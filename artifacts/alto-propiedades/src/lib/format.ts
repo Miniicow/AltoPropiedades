@@ -6,6 +6,11 @@ export function formatCurrency(value: number) {
   }).format(value);
 }
 
+export function formatPrice(value: number | null | undefined) {
+  if (value == null) return "Precio a consultar";
+  return formatCurrency(value);
+}
+
 export function formatDate(dateString: string) {
   return new Intl.DateTimeFormat("es-MX", {
     year: "numeric",

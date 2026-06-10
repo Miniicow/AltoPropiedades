@@ -18,7 +18,8 @@ export interface UpdatePropertyBody {
   state?: string;
   city?: string;
   address?: string;
-  price?: number;
+  /** @nullable */
+  price?: number | null;
   /** @nullable */
   originalPrice?: number | null;
   /** @nullable */

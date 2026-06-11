@@ -217,16 +217,16 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
   res.status(201).json(formatProperty(property));
 });
 
-router.get("/admin/properties/:id", async (req, res): Promise<void> => {
-  if (!requireAdmin(req, res)) return;
-
+router.get("/admin/properties/:id", async (req, res, next): Promise<void> => {
   const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const id = parseInt(raw, 10);
 
   if (isNaN(id)) {
-    res.status(400).json({ error: "Invalid id" });
+    next();
     return;
   }
+
+  if (!requireAdmin(req, res)) return;
 
   const [property] = await db
     .select()

@@ -131,7 +131,7 @@ export default function AdminPropiedadFicha() {
                 <DataRow
                   label="Mapa"
                   value={
-                    <a href={property.mapsUrl} className="text-[hsl(180,70%,18%)] underline" target="_blank" rel="noreferrer">
+                    <a href={property.mapsUrl} className="ficha-map-link text-[hsl(180,70%,18%)] underline break-all" target="_blank" rel="noreferrer">
                       Ver ubicación
                     </a>
                   }

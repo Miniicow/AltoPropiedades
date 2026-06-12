@@ -227,6 +227,14 @@
   body.ficha-active {
     background: #fff !important;
   }
+  body.ficha-active .ficha-map-link {
+    font-size: 0;
+  }
+  body.ficha-active .ficha-map-link::after {
+    content: attr(href);
+    font-size: 0.875rem;
+    word-break: break-all;
+  }
 }
 
 @page {

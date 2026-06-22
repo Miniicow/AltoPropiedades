@@ -199,41 +199,28 @@
   }
 }
 
+/* Print-only portal copy of the ficha, rendered at <body> level so that, during
+   print/Save-as-PDF, it lives in normal static flow (no visibility/absolute trick).
+   This is what allows Chrome to keep the map link as a real clickable hyperlink. */
+#ficha-print-portal {
+  display: none;
+}
+
 @media print {
-  body.ficha-active * {
-    visibility: hidden !important;
+  body.ficha-active #root {
+    display: none !important;
   }
-  body.ficha-active #ficha-print,
-  body.ficha-active #ficha-print * {
-    visibility: visible !important;
-  }
-  body.ficha-active #ficha-print {
-    position: absolute !important;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
+  body.ficha-active #ficha-print-portal {
+    display: block !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  body.ficha-active .ficha-no-print {
-    display: none !important;
-  }
-  body.ficha-active .ficha-page-break {
+  body.ficha-active #ficha-print-portal .ficha-page-break {
     break-inside: avoid;
     page-break-inside: avoid;
   }
   body.ficha-active {
     background: #fff !important;
-  }
-  body.ficha-active .ficha-map-link {
-    font-size: 0;
-  }
-  body.ficha-active .ficha-map-link::after {
-    content: attr(href);
-    font-size: 0.875rem;
-    word-break: break-all;
   }
 }
 

@@ -1,6 +1,7 @@
 - [Nullable enum codegen](nullable-enum-codegen.md) — orval bakes `| null` into nullable enum types but not the const; key label maps with NonNullable<>, type filters with the ListProperties* enum.
 - [Draft from price](draft-from-price.md) — price null = draft (hidden); public endpoints must filter isNotNull(price); admin views must use adminGetProperty, not the public getProperty.
 - [shadcn Select in edit forms](shadcn-select-edit-forms.md) — async form.reset needs controlled `value=`, not `defaultValue=`, or the Select shows/saves a stale default.
+- [Radix Select empty event](radix-select-empty-event.md) — Radix Select 2.2.x fires spurious onValueChange("") in forms after programmatic value changes; guard handlers against "".
 - [Print-to-PDF isolation](print-to-pdf-isolation.md) — scope `@media print` body-hiding rules to a body class toggled while the print view is mounted, or every other page prints blank.
 - [CORS deny gotcha](cors-deny-gotcha.md) — restrict `cors` via an allow-list array, never `callback(null,false)` (emits ACAO:*); apply cors once; dev proxy injects ACAO:* regardless.
 - [CSP external endpoints](csp-external-endpoints.md) — prod CSP must allow storage.googleapis.com (uploads), Unsplash, Google Maps; CSP only applies when published, so test in prod.

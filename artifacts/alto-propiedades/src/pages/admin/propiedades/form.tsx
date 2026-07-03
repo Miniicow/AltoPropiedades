@@ -300,7 +300,7 @@ export default function AdminPropiedadesForm() {
                     render={({ field }) => (
                       <FormItem className="flex items-center gap-2 space-y-0">
                         <FormLabel className="m-0 text-sm font-medium">Estado</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={(val) => { if (val !== "") field.onChange(val); }} value={field.value}>
                           <FormControl>
                             <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
                           </FormControl>
@@ -359,7 +359,7 @@ export default function AdminPropiedadesForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Tipo de Propiedad</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={(val) => { if (val !== "") field.onChange(val); }} value={field.value}>
                         <FormControl>
                           <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
                         </FormControl>
@@ -380,7 +380,7 @@ export default function AdminPropiedadesForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Estatus Jurídico</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={(val) => { if (val !== "") field.onChange(val); }} value={field.value}>
                         <FormControl>
                           <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
                         </FormControl>
@@ -401,7 +401,7 @@ export default function AdminPropiedadesForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Producto de Venta</FormLabel>
-                      <Select onValueChange={(val) => field.onChange(val === "none" ? null : val)} value={field.value ?? "none"}>
+                      <Select onValueChange={(val) => { if (val !== "") field.onChange(val === "none" ? null : val); }} value={field.value ?? "none"}>
                         <FormControl>
                           <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
                         </FormControl>

@@ -49,6 +49,7 @@ export interface Property {
   longitude?: number | null;
   featured: boolean;
   status: PropertyStatus;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

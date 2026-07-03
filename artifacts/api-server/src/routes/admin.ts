@@ -65,6 +65,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     longitude: p.longitude ? Number(p.longitude) : null,
     featured: p.featured,
     status: p.status,
+    isActive: p.isActive,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   };
@@ -211,6 +212,7 @@ router.post("/admin/properties", async (req, res): Promise<void> => {
       longitude,
       featured: data.featured ?? false,
       status: data.status ?? "activo",
+      isActive: data.isActive ?? true,
     })
     .returning();
 
@@ -285,6 +287,7 @@ router.patch("/admin/properties/:id", async (req, res): Promise<void> => {
   if (data.longitude !== undefined) updateData.longitude = data.longitude != null ? String(data.longitude) : null;
   if (data.featured !== undefined) updateData.featured = data.featured;
   if (data.status !== undefined) updateData.status = data.status;
+  if (data.isActive !== undefined) updateData.isActive = data.isActive;
 
   // When the maps link changes (and coords weren't supplied explicitly),
   // re-resolve coordinates so the public map matches the pasted location.

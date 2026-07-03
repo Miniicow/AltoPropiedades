@@ -558,6 +558,7 @@ components:
         - images
         - featured
         - status
+        - isActive
         - createdAt
         - updatedAt
       properties:
@@ -619,6 +620,8 @@ components:
         status:
           type: string
           enum: [activo, vendido]
+        isActive:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -760,6 +763,8 @@ components:
         status:
           type: string
           enum: [activo, vendido]
+        isActive:
+          type: boolean
 
     UpdatePropertyBody:
       type: object
@@ -820,6 +825,8 @@ components:
         status:
           type: string
           enum: [activo, vendido]
+        isActive:
+          type: boolean
 
     CreateLeadBody:
       type: object

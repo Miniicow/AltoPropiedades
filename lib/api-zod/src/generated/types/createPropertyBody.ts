@@ -47,4 +47,5 @@ export interface CreatePropertyBody {
   longitude?: number | null;
   featured?: boolean;
   status?: CreatePropertyBodyStatus;
+  isActive?: boolean;
 }

@@ -82,6 +82,7 @@ const propertySchema = z.object({
   features: z.array(z.string()).default([]),
   featured: z.boolean().default(false),
   status: z.nativeEnum(CreatePropertyBodyStatus).default(CreatePropertyBodyStatus.activo),
+  isActive: z.boolean().default(true),
 });
 
 export default function AdminPropiedadesForm() {
@@ -146,6 +147,7 @@ export default function AdminPropiedadesForm() {
       features: [],
       featured: false,
       status: CreatePropertyBodyStatus.activo,
+      isActive: true,
     }
   });
 
@@ -294,6 +296,18 @@ export default function AdminPropiedadesForm() {
                   <p className="text-sm text-muted-foreground">Datos generales de la propiedad.</p>
                 </div>
                 <div className="flex items-center gap-3">
+                  <FormField
+                    control={form.control}
+                    name="isActive"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center gap-2 space-y-0 bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                        <FormControl>
+                          <Switch checked={field.value} onCheckedChange={field.onChange} />
+                        </FormControl>
+                        <FormLabel className="font-bold text-emerald-700 cursor-pointer m-0">Publicada</FormLabel>
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="status"

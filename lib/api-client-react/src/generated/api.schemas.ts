@@ -103,6 +103,7 @@ export interface Property {
   longitude?: number | null;
   featured: boolean;
   status: PropertyStatus;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -230,6 +231,7 @@ export interface CreatePropertyBody {
   longitude?: number | null;
   featured?: boolean;
   status?: CreatePropertyBodyStatus;
+  isActive?: boolean;
 }
 
 export type UpdatePropertyBodyPropertyType =
@@ -324,6 +326,7 @@ export interface UpdatePropertyBody {
   longitude?: number | null;
   featured?: boolean;
   status?: UpdatePropertyBodyStatus;
+  isActive?: boolean;
 }
 
 export interface CreateLeadBody {

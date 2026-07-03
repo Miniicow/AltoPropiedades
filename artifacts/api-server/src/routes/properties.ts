@@ -40,6 +40,7 @@ function formatProperty(p: typeof propertiesTable.$inferSelect) {
     longitude: p.longitude ? Number(p.longitude) : null,
     featured: p.featured,
     status: p.status,
+    isActive: p.isActive,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   };
@@ -54,7 +55,7 @@ router.get("/properties", async (req, res): Promise<void> => {
 
   const { propertyType, state, judicialStatus, productoVenta, search, minPrice, maxPrice, page = 1, limit = 12 } = parsed.data;
 
-  const conditions = [isNotNull(propertiesTable.price)];
+  const conditions = [isNotNull(propertiesTable.price), eq(propertiesTable.isActive, true)];
   if (propertyType) conditions.push(eq(propertiesTable.propertyType, propertyType));
   if (state) conditions.push(eq(propertiesTable.state, state));
   if (judicialStatus) conditions.push(eq(propertiesTable.judicialStatus, judicialStatus));
@@ -92,26 +93,32 @@ router.get("/properties", async (req, res): Promise<void> => {
 });
 
 router.get("/properties/summary", async (_req, res): Promise<void> => {
-  const [totalResult] = await db.select({ count: count() }).from(propertiesTable);
+  const visible = eq(propertiesTable.isActive, true);
+
+  const [totalResult] = await db.select({ count: count() }).from(propertiesTable).where(visible);
 
   const byType = await db
     .select({ type: propertiesTable.propertyType, count: count() })
     .from(propertiesTable)
+    .where(visible)
     .groupBy(propertiesTable.propertyType);
 
   const byState = await db
     .select({ state: propertiesTable.state, count: count() })
     .from(propertiesTable)
+    .where(visible)
     .groupBy(propertiesTable.state);
 
   const byStatus = await db
     .select({ status: propertiesTable.judicialStatus, count: count() })
     .from(propertiesTable)
+    .where(visible)
     .groupBy(propertiesTable.judicialStatus);
 
   const byPropertyStatus = await db
     .select({ status: propertiesTable.status, count: count() })
     .from(propertiesTable)
+    .where(visible)
     .groupBy(propertiesTable.status);
 
   const activeProperties = byPropertyStatus.find((s) => s.status === "activo")?.count ?? 0;
@@ -133,7 +140,7 @@ router.get("/properties/featured", async (_req, res): Promise<void> => {
   const featured = await db
     .select()
     .from(propertiesTable)
-    .where(and(eq(propertiesTable.featured, true), isNotNull(propertiesTable.price)))
+    .where(and(eq(propertiesTable.featured, true), isNotNull(propertiesTable.price), eq(propertiesTable.isActive, true)))
     .limit(6);
 
   res.json(GetFeaturedPropertiesResponse.parse(featured.map(formatProperty)));
@@ -143,7 +150,7 @@ router.get("/properties/states", async (_req, res): Promise<void> => {
   const states = await db
     .selectDistinct({ state: propertiesTable.state })
     .from(propertiesTable)
-    .where(isNotNull(propertiesTable.price))
+    .where(and(isNotNull(propertiesTable.price), eq(propertiesTable.isActive, true)))
     .orderBy(propertiesTable.state);
 
   res.json(GetAvailableStatesResponse.parse(states.map((s) => s.state)));
@@ -164,7 +171,7 @@ router.get("/properties/:id", async (req, res): Promise<void> => {
     .from(propertiesTable)
     .where(eq(propertiesTable.id, id));
 
-  if (!property || property.price == null) {
+  if (!property || property.price == null || !property.isActive) {
     res.status(404).json({ error: "Property not found" });
     return;
   }

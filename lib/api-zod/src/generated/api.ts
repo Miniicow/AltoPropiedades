@@ -122,6 +122,7 @@ export const ListPropertiesResponse = zod.object({
       longitude: zod.number().nullish(),
       featured: zod.boolean(),
       status: zod.enum(["activo", "vendido"]),
+      isActive: zod.boolean(),
       createdAt: zod.coerce.date(),
       updatedAt: zod.coerce.date(),
     }),
@@ -193,6 +194,7 @@ export const GetPropertyResponse = zod.object({
   longitude: zod.number().nullish(),
   featured: zod.boolean(),
   status: zod.enum(["activo", "vendido"]),
+  isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -282,6 +284,7 @@ export const GetFeaturedPropertiesResponseItem = zod.object({
   longitude: zod.number().nullish(),
   featured: zod.boolean(),
   status: zod.enum(["activo", "vendido"]),
+  isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -404,6 +407,7 @@ export const AdminListPropertiesResponse = zod.object({
       longitude: zod.number().nullish(),
       featured: zod.boolean(),
       status: zod.enum(["activo", "vendido"]),
+      isActive: zod.boolean(),
       createdAt: zod.coerce.date(),
       updatedAt: zod.coerce.date(),
     }),
@@ -470,6 +474,7 @@ export const AdminCreatePropertyBody = zod.object({
   longitude: zod.number().nullish(),
   featured: zod.boolean().optional(),
   status: zod.enum(["activo", "vendido"]).optional(),
+  isActive: zod.boolean().optional(),
 });
 
 /**
@@ -534,6 +539,7 @@ export const AdminGetPropertyResponse = zod.object({
   longitude: zod.number().nullish(),
   featured: zod.boolean(),
   status: zod.enum(["activo", "vendido"]),
+  isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -603,6 +609,7 @@ export const AdminUpdatePropertyBody = zod.object({
   longitude: zod.number().nullish(),
   featured: zod.boolean().optional(),
   status: zod.enum(["activo", "vendido"]).optional(),
+  isActive: zod.boolean().optional(),
 });
 
 export const AdminUpdatePropertyResponse = zod.object({
@@ -660,6 +667,7 @@ export const AdminUpdatePropertyResponse = zod.object({
   longitude: zod.number().nullish(),
   featured: zod.boolean(),
   status: zod.enum(["activo", "vendido"]),
+  isActive: zod.boolean(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });

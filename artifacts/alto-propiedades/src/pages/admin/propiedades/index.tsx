@@ -1,6 +1,7 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminListProperties, useAdminDeleteProperty, useAdminUpdateProperty, getAdminListPropertiesQueryKey, type Property, UpdatePropertyBodyStatus } from "@workspace/api-client-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Plus, Edit, Trash2, MapPin, Upload, Download, FileSpreadsheet, Loader2, CheckCircle2, XCircle, FileText } from "lucide-react";
@@ -75,6 +76,31 @@ function StatusSelect({ property }: { property: Property }) {
         ))}
       </SelectContent>
     </Select>
+  );
+}
+
+function PublishedSwitch({ property }: { property: Property }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const updateMutation = useAdminUpdateProperty({
+    mutation: {
+      onSuccess: (updated) => {
+        queryClient.invalidateQueries({ queryKey: getAdminListPropertiesQueryKey() });
+        toast({ title: updated.isActive ? "Propiedad publicada" : "Propiedad ocultada del sitio" });
+      },
+      onError: () => toast({ title: "Error al cambiar la publicación", variant: "destructive" }),
+    },
+  });
+
+  return (
+    <Switch
+      checked={property.isActive}
+      disabled={updateMutation.isPending}
+      onCheckedChange={(checked) =>
+        updateMutation.mutate({ id: property.id, data: { isActive: checked } })
+      }
+      aria-label={property.isActive ? "Publicada" : "No publicada"}
+    />
   );
 }
 
@@ -187,6 +213,7 @@ export default function AdminPropiedades() {
               <TableHead>Tipo</TableHead>
               <TableHead>Estatus</TableHead>
               <TableHead>Estado</TableHead>
+              <TableHead>Publicada</TableHead>
               <TableHead className="text-right">Precio</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
@@ -199,6 +226,7 @@ export default function AdminPropiedades() {
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
+                  <TableCell><Skeleton className="h-6 w-10" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24 ml-auto" /></TableCell>
                   <TableCell><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
                 </TableRow>
@@ -230,6 +258,9 @@ export default function AdminPropiedades() {
                   </TableCell>
                   <TableCell>
                     <StatusSelect property={prop} />
+                  </TableCell>
+                  <TableCell>
+                    <PublishedSwitch property={prop} />
                   </TableCell>
                   <TableCell className="text-right font-medium">
                     {prop.price != null ? formatCurrency(prop.price) : <span className="text-muted-foreground">—</span>}

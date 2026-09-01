@@ -5,8 +5,11 @@
  * Alto Propiedades - Bank foreclosure properties API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminListPropertiesPropertyType } from "./adminListPropertiesPropertyType";
 
 export type AdminListPropertiesParams = {
+  propertyType?: AdminListPropertiesPropertyType;
+  state?: string;
   page?: number;
   limit?: number;
 };

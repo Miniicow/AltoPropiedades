@@ -444,9 +444,28 @@ export type AdminLogout200 = {
 };
 
 export type AdminListPropertiesParams = {
+  propertyType?: AdminListPropertiesPropertyType;
+  state?: string;
   page?: number;
   limit?: number;
 };
+
+export type AdminListPropertiesPropertyType =
+  (typeof AdminListPropertiesPropertyType)[keyof typeof AdminListPropertiesPropertyType];
+
+export const AdminListPropertiesPropertyType = {
+  casa: "casa",
+  departamento: "departamento",
+  terreno: "terreno",
+  local_comercial: "local_comercial",
+  oficina: "oficina",
+  bodega: "bodega",
+  edificio: "edificio",
+  nave_industrial: "nave_industrial",
+  hotel: "hotel",
+  mixto: "mixto",
+  rancho: "rancho",
+} as const;
 
 export type AdminListLeadsParams = {
   page?: number;

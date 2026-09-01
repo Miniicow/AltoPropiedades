@@ -1,8 +1,9 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useAdminListProperties, useAdminDeleteProperty, useAdminUpdateProperty, getAdminListPropertiesQueryKey, type Property, UpdatePropertyBodyStatus } from "@workspace/api-client-react";
+import { useAdminListProperties, useAdminGetAvailableStates, useAdminDeleteProperty, useAdminUpdateProperty, getAdminListPropertiesQueryKey, type Property, PropertyPropertyType, UpdatePropertyBodyStatus } from "@workspace/api-client-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { SearchableSelect } from "@/components/SearchableSelect";
 import { Link } from "wouter";
 import { Plus, Edit, Trash2, MapPin, Upload, Download, FileSpreadsheet, Loader2, CheckCircle2, XCircle, FileText } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -106,12 +107,20 @@ function PublishedSwitch({ property }: { property: Property }) {
 
 export default function AdminPropiedades() {
   const [page, setPage] = useState(1);
+  const [propertyType, setPropertyType] = useState<PropertyPropertyType | "all">("all");
+  const [state, setState] = useState("all");
   const [propertyToDelete, setPropertyToDelete] = useState<number | null>(null);
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [batchResult, setBatchResult] = useState<BatchResponse | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { data, isLoading } = useAdminListProperties({ page, limit: 10 });
+  const { data, isLoading } = useAdminListProperties({
+    page,
+    limit: 10,
+    propertyType: propertyType !== "all" ? propertyType : undefined,
+    state: state !== "all" ? state : undefined,
+  });
+  const { data: states } = useAdminGetAvailableStates();
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -202,6 +211,45 @@ export default function AdminPropiedades() {
               Nueva Propiedad
             </Button>
           </Link>
+        </div>
+      </div>
+
+      <div className="mb-6 grid gap-4 md:grid-cols-2">
+        <div className="space-y-2">
+          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Ubicación
+          </label>
+          <SearchableSelect
+            value={state}
+            onValueChange={(value) => {
+              setState(value);
+              setPage(1);
+            }}
+            options={[
+              { value: "all", label: "Todas las ubicaciones" },
+              ...(states?.map((stateName) => ({ value: stateName, label: stateName })) ?? []),
+            ]}
+            placeholder="Todas las ubicaciones"
+            searchPlaceholder="Buscar ubicación..."
+          />
+        </div>
+        <div className="space-y-2">
+          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Tipo de inmueble
+          </label>
+          <SearchableSelect
+            value={propertyType}
+            onValueChange={(value) => {
+              setPropertyType(value as PropertyPropertyType | "all");
+              setPage(1);
+            }}
+            options={[
+              { value: "all", label: "Todos los tipos" },
+              ...Object.entries(PROPERTY_TYPES).map(([value, label]) => ({ value, label })),
+            ]}
+            placeholder="Todos los tipos"
+            searchPlaceholder="Buscar tipo de inmueble..."
+          />
         </div>
       </div>
 

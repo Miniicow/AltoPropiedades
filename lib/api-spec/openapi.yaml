@@ -243,12 +243,42 @@ paths:
                 required:
                   - success
 
+  /admin/properties/states:
+    get:
+      operationId: adminGetAvailableStates
+      tags: [admin]
+      summary: List all property states for admin filters
+      responses:
+        "200":
+          description: Admin property states
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /admin/properties:
     get:
       operationId: adminListProperties
       tags: [admin]
       summary: List all properties for admin
       parameters:
+        - name: propertyType
+          in: query
+          schema:
+            type: string
+            enum: [casa, departamento, terreno, local_comercial, oficina, bodega, edificio, nave_industrial, hotel, mixto, rancho]
+        - name: state
+          in: query
+          schema:
+            type: string
         - name: page
           in: query
           schema:

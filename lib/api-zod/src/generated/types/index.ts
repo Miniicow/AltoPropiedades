@@ -8,6 +8,7 @@
 
 export * from "./adminListLeadsParams";
 export * from "./adminListPropertiesParams";
+export * from "./adminListPropertiesPropertyType";
 export * from "./adminLoginBody";
 export * from "./adminLoginResponse";
 export * from "./adminLogout200";

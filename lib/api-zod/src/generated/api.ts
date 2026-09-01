@@ -340,12 +340,36 @@ export const AdminLogoutResponse = zod.object({
 });
 
 /**
+ * @summary List all property states for admin filters
+ */
+export const AdminGetAvailableStatesResponseItem = zod.string();
+export const AdminGetAvailableStatesResponse = zod.array(
+  AdminGetAvailableStatesResponseItem,
+);
+
+/**
  * @summary List all properties for admin
  */
 export const adminListPropertiesQueryPageDefault = 1;
 export const adminListPropertiesQueryLimitDefault = 20;
 
 export const AdminListPropertiesQueryParams = zod.object({
+  propertyType: zod
+    .enum([
+      "casa",
+      "departamento",
+      "terreno",
+      "local_comercial",
+      "oficina",
+      "bodega",
+      "edificio",
+      "nave_industrial",
+      "hotel",
+      "mixto",
+      "rancho",
+    ])
+    .optional(),
+  state: zod.coerce.string().optional(),
   page: zod.coerce.number().default(adminListPropertiesQueryPageDefault),
   limit: zod.coerce.number().default(adminListPropertiesQueryLimitDefault),
 });

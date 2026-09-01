@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, count, desc } from "drizzle-orm";
+import { and, eq, count, desc } from "drizzle-orm";
 import crypto from "crypto";
 import multer from "multer";
 import ExcelJS from "exceljs";
@@ -11,6 +11,7 @@ import {
   AdminMeResponse,
   AdminListPropertiesQueryParams,
   AdminListPropertiesResponse,
+  AdminGetAvailableStatesResponse,
   AdminGetPropertyResponse,
   AdminCreatePropertyBody,
   AdminUpdatePropertyParams,
@@ -141,15 +142,20 @@ router.get("/admin/properties", async (req, res): Promise<void> => {
     return;
   }
 
-  const { page = 1, limit = 20 } = parsed.data;
+  const { propertyType, state, page = 1, limit = 20 } = parsed.data;
+  const conditions = [];
+  if (propertyType) conditions.push(eq(propertiesTable.propertyType, propertyType));
+  if (state) conditions.push(eq(propertiesTable.state, state));
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
 
-  const [totalResult] = await db.select({ count: count() }).from(propertiesTable);
+  const [totalResult] = await db.select({ count: count() }).from(propertiesTable).where(where);
   const total = totalResult?.count ?? 0;
   const offset = (page - 1) * limit;
 
   const properties = await db
     .select()
     .from(propertiesTable)
+    .where(where)
     .orderBy(desc(propertiesTable.createdAt))
     .limit(limit)
     .offset(offset);
@@ -162,6 +168,17 @@ router.get("/admin/properties", async (req, res): Promise<void> => {
       totalPages: Math.ceil(total / limit),
     }),
   );
+});
+
+router.get("/admin/properties/states", async (req, res): Promise<void> => {
+  if (!requireAdmin(req, res)) return;
+
+  const states = await db
+    .selectDistinct({ state: propertiesTable.state })
+    .from(propertiesTable)
+    .orderBy(propertiesTable.state);
+
+  res.json(AdminGetAvailableStatesResponse.parse(states.map(({ state }) => state)));
 });
 
 router.post("/admin/properties", async (req, res): Promise<void> => {

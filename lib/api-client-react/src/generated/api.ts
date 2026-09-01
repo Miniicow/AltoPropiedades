@@ -849,6 +849,82 @@ export const useAdminLogout = <
 };
 
 /**
+ * @summary List all property states for admin filters
+ */
+export const getAdminGetAvailableStatesUrl = () => {
+  return `/api/admin/properties/states`;
+};
+
+export const adminGetAvailableStates = async (
+  options?: RequestInit,
+): Promise<string[]> => {
+  return customFetch<string[]>(getAdminGetAvailableStatesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminGetAvailableStatesQueryKey = () => {
+  return [`/api/admin/properties/states`] as const;
+};
+
+export const getAdminGetAvailableStatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAvailableStates>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAvailableStates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAdminGetAvailableStatesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAvailableStates>>
+  > = ({ signal }) => adminGetAvailableStates({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAvailableStates>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type AdminGetAvailableStatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAvailableStates>>
+>;
+export type AdminGetAvailableStatesQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary List all property states for admin filters
+ */
+
+export function useAdminGetAvailableStates<
+  TData = Awaited<ReturnType<typeof adminGetAvailableStates>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAvailableStates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminGetAvailableStatesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary List all properties for admin
  */
 export const getAdminListPropertiesUrl = (

@@ -4,10 +4,10 @@ import { useListProperties, useGetAvailableStates, PropertyPropertyType, Propert
 import { PropertyCard } from "@/components/PropertyCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES, PRODUCTO_VENTA } from "@/lib/constants";
+import { SearchableSelect } from "@/components/SearchableSelect";
 import { useLocation } from "wouter";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -54,62 +54,58 @@ export default function Propiedades() {
     <div className="space-y-6">
       <div className="space-y-2">
         <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tipo de Propiedad</label>
-        <Select value={propertyType} onValueChange={(val) => { setPropertyType(val as any); setPage(1); }}>
-          <SelectTrigger className="rounded-xl">
-            <SelectValue placeholder="Todos los tipos" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos los tipos</SelectItem>
-            {Object.entries(PROPERTY_TYPES).map(([val, label]) => (
-              <SelectItem key={val} value={val}>{label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          value={propertyType}
+          onValueChange={(val) => { setPropertyType(val as PropertyPropertyType | "all"); setPage(1); }}
+          options={[
+            { value: "all", label: "Todos los tipos" },
+            ...Object.entries(PROPERTY_TYPES).map(([value, label]) => ({ value, label })),
+          ]}
+          placeholder="Todos los tipos"
+          searchPlaceholder="Buscar tipo de propiedad..."
+        />
       </div>
 
       <div className="space-y-2">
         <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estado</label>
-        <Select value={state} onValueChange={(val) => { setState(val); setPage(1); }}>
-          <SelectTrigger className="rounded-xl">
-            <SelectValue placeholder="Todos los estados" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos los estados</SelectItem>
-            {states?.map((s) => (
-              <SelectItem key={s} value={s}>{s}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          value={state}
+          onValueChange={(val) => { setState(val); setPage(1); }}
+          options={[
+            { value: "all", label: "Todos los estados" },
+            ...(states?.map((stateName) => ({ value: stateName, label: stateName })) ?? []),
+          ]}
+          placeholder="Todos los estados"
+          searchPlaceholder="Buscar estado..."
+        />
       </div>
 
       <div className="space-y-2">
         <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Estatus Jurídico</label>
-        <Select value={judicialStatus} onValueChange={(val) => { setJudicialStatus(val as any); setPage(1); }}>
-          <SelectTrigger className="rounded-xl">
-            <SelectValue placeholder="Todos los estatus" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos los estatus</SelectItem>
-            {Object.entries(JUDICIAL_STATUSES).map(([val, label]) => (
-              <SelectItem key={val} value={val}>{label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          value={judicialStatus}
+          onValueChange={(val) => { setJudicialStatus(val as PropertyJudicialStatus | "all"); setPage(1); }}
+          options={[
+            { value: "all", label: "Todos los estatus" },
+            ...Object.entries(JUDICIAL_STATUSES).map(([value, label]) => ({ value, label })),
+          ]}
+          placeholder="Todos los estatus"
+          searchPlaceholder="Buscar estatus jurídico..."
+        />
       </div>
 
       <div className="space-y-2">
         <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Producto de Venta</label>
-        <Select value={productoVenta} onValueChange={(val) => { setProductoVenta(val as any); setPage(1); }}>
-          <SelectTrigger className="rounded-xl">
-            <SelectValue placeholder="Todos los productos" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos los productos</SelectItem>
-            {Object.entries(PRODUCTO_VENTA).map(([val, label]) => (
-              <SelectItem key={val} value={val}>{label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SearchableSelect
+          value={productoVenta}
+          onValueChange={(val) => { setProductoVenta(val as ListPropertiesProductoVenta | "all"); setPage(1); }}
+          options={[
+            { value: "all", label: "Todos los productos" },
+            ...Object.entries(PRODUCTO_VENTA).map(([value, label]) => ({ value, label })),
+          ]}
+          placeholder="Todos los productos"
+          searchPlaceholder="Buscar producto de venta..."
+        />
       </div>
 
       <Button variant="outline" className="w-full rounded-xl" onClick={resetFilters}>

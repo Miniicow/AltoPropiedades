@@ -90,6 +90,7 @@ export default function AdminPropiedadesForm() {
   const isEditing = !!id && id !== "nueva";
   const propertyId = parseInt(id || "0", 10);
   const [, setLocation] = useLocation();
+  const returnTo = `/admin/propiedades${window.location.search}`;
   const { toast } = useToast();
   
   const [featureInput, setFeatureInput] = useState("");
@@ -104,7 +105,7 @@ export default function AdminPropiedadesForm() {
     mutation: {
       onSuccess: () => {
         toast({ title: "Propiedad creada exitosamente" });
-        setLocation("/admin/propiedades");
+        setLocation(returnTo);
       },
       onError: () => toast({ title: "Error al crear", variant: "destructive" })
     }
@@ -114,7 +115,7 @@ export default function AdminPropiedadesForm() {
     mutation: {
       onSuccess: () => {
         toast({ title: "Propiedad actualizada" });
-        setLocation("/admin/propiedades");
+        setLocation(returnTo);
       },
       onError: () => toast({ title: "Error al actualizar", variant: "destructive" })
     }
@@ -280,7 +281,7 @@ export default function AdminPropiedadesForm() {
         <h1 className="text-3xl font-bold tracking-tight text-primary">
           {isEditing ? "Editar Propiedad" : "Nueva Propiedad"}
         </h1>
-        <Button variant="outline" onClick={() => setLocation("/admin/propiedades")}>
+        <Button variant="outline" onClick={() => setLocation(returnTo)}>
           Cancelar
         </Button>
       </div>
@@ -583,7 +584,7 @@ export default function AdminPropiedadesForm() {
           </Card>
 
           <div className="flex justify-end gap-4 sticky bottom-4 bg-background/80 backdrop-blur-sm p-4 rounded-xl border shadow-lg">
-            <Button type="button" variant="outline" onClick={() => setLocation("/admin/propiedades")}>
+            <Button type="button" variant="outline" onClick={() => setLocation(returnTo)}>
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving} className="px-8 font-bold text-base">

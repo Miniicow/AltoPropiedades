@@ -106,9 +106,18 @@ function PublishedSwitch({ property }: { property: Property }) {
 }
 
 export default function AdminPropiedades() {
-  const [page, setPage] = useState(1);
-  const [propertyType, setPropertyType] = useState<PropertyPropertyType | "all">("all");
-  const [state, setState] = useState("all");
+  const searchParams = new URLSearchParams(window.location.search);
+  const requestedPage = Number(searchParams.get("page"));
+  const requestedPropertyType = searchParams.get("propertyType");
+  const [page, setPage] = useState(
+    Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1,
+  );
+  const [propertyType, setPropertyType] = useState<PropertyPropertyType | "all">(
+    requestedPropertyType && Object.prototype.hasOwnProperty.call(PROPERTY_TYPES, requestedPropertyType)
+      ? (requestedPropertyType as PropertyPropertyType)
+      : "all",
+  );
+  const [state, setState] = useState(searchParams.get("state") || "all");
   const [propertyToDelete, setPropertyToDelete] = useState<number | null>(null);
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -121,6 +130,10 @@ export default function AdminPropiedades() {
     state: state !== "all" ? state : undefined,
   });
   const { data: states } = useAdminGetAvailableStates();
+  const listQuery = new URLSearchParams({ page: String(page) });
+  if (propertyType !== "all") listQuery.set("propertyType", propertyType);
+  if (state !== "all") listQuery.set("state", state);
+  const listReturnQuery = `?${listQuery.toString()}`;
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -205,7 +218,7 @@ export default function AdminPropiedades() {
             <FileSpreadsheet className="h-4 w-4" />
             Carga Masiva
           </Button>
-          <Link href="/admin/propiedades/nueva">
+          <Link href={`/admin/propiedades/nueva${listReturnQuery}`}>
             <Button className="gap-2">
               <Plus className="h-4 w-4" />
               Nueva Propiedad
@@ -315,12 +328,12 @@ export default function AdminPropiedades() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Link href={`/admin/propiedades/${prop.id}/ficha`}>
+                      <Link href={`/admin/propiedades/${prop.id}/ficha${listReturnQuery}`}>
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-secondary" title="Ficha técnica">
                           <FileText className="h-4 w-4" />
                         </Button>
                       </Link>
-                      <Link href={`/admin/propiedades/${prop.id}/editar`}>
+                      <Link href={`/admin/propiedades/${prop.id}/editar${listReturnQuery}`}>
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" title="Editar">
                           <Edit className="h-4 w-4" />
                         </Button>

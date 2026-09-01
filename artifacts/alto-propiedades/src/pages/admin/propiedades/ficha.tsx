@@ -192,6 +192,7 @@ function FichaContent({ property }: { property: FichaProperty }) {
 export default function AdminPropiedadFicha() {
   const params = useParams();
   const propertyId = Number(params.id);
+  const returnTo = `/admin/propiedades${window.location.search}`;
   const { data: property, isLoading, error } = useAdminGetProperty(propertyId);
 
   useEffect(() => {
@@ -203,7 +204,7 @@ export default function AdminPropiedadFicha() {
     <AdminLayout>
       <div className="ficha-no-print mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/admin/propiedades">
+          <Link href={returnTo}>
             <Button variant="ghost" size="icon" className="h-9 w-9">
               <ArrowLeft className="h-4 w-4" />
             </Button>

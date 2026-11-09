@@ -6,9 +6,17 @@ import { PROPERTY_TYPES, JUDICIAL_STATUSES } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, XAxis, YAxis, LabelList, CartesianGrid } from "recharts";
+import { AdminQueryError } from "@/components/admin/AdminQueryError";
 
 export default function AdminDashboard() {
-  const { data: summary, isLoading } = useGetPropertiesSummary();
+  const {
+    data: summary,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useGetPropertiesSummary();
 
   const byTypeData = [...(summary?.byType ?? [])]
     .map((item) => ({
@@ -34,6 +42,21 @@ export default function AdminDashboard() {
               <Card key={i}><CardContent className="p-6"><Skeleton className="h-16 w-full"/></CardContent></Card>
             ))}
           </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <AdminLayout>
+        <div className="space-y-6">
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <AdminQueryError
+            error={error}
+            onRetry={() => void refetch()}
+            isRetrying={isFetching}
+          />
         </div>
       </AdminLayout>
     );

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAdminMe, useAdminLogout, useAdminListLeads, getAdminMeQueryKey, getAdminListLeadsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -6,15 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Building2, Home, Users, LogOut, LayoutDashboard } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdminQueryError } from "@/components/admin/AdminQueryError";
 
 const LAST_SEEN_LEAD_KEY = "alto_admin_last_seen_lead_id";
 
 export function AdminLayout({ children }: { children: ReactNode }) {
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const hasRedirected = useRef(false);
-  const { data: user, isLoading, isError } = useAdminMe();
+  const { data: user, isLoading, isError, error, refetch, isFetching } = useAdminMe();
 
   const [lastSeenLeadId, setLastSeenLeadId] = useState<number>(0);
   const seenKey = user ? `${LAST_SEEN_LEAD_KEY}:${user.username}` : null;
@@ -61,13 +61,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     },
   });
 
-  useEffect(() => {
-    if (!isLoading && (isError || !user) && !hasRedirected.current) {
-      hasRedirected.current = true;
-      setLocation("/admin");
-    }
-  }, [user, isLoading, isError, setLocation]);
-
   if (isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-gray-50">
@@ -76,8 +69,18 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user) {
-    return null; // Will redirect via useEffect
+  if (isError || !user) {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-gray-50 p-4">
+        <div className="w-full max-w-lg">
+          <AdminQueryError
+            error={error}
+            onRetry={() => void refetch()}
+            isRetrying={isFetching}
+          />
+        </div>
+      </div>
+    );
   }
 
   const navigation = [

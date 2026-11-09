@@ -7,10 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Building2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+import { getAdminMeQueryKey } from "@workspace/api-client-react";
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const hasRedirected = useRef(false);
@@ -26,7 +29,8 @@ export default function AdminLogin() {
 
   const loginMutation = useAdminLogin({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (session) => {
+        queryClient.setQueryData(getAdminMeQueryKey(), session);
         toast({ title: "Acceso correcto" });
         setLocation("/admin/dashboard");
       },

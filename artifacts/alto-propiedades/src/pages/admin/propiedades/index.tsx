@@ -32,6 +32,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
+import { AdminQueryError } from "@/components/admin/AdminQueryError";
 
 interface BatchResult {
   row: number;
@@ -123,7 +124,14 @@ export default function AdminPropiedades() {
   const [uploading, setUploading] = useState(false);
   const [batchResult, setBatchResult] = useState<BatchResponse | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { data, isLoading } = useAdminListProperties({
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useAdminListProperties({
     page,
     limit: 10,
     propertyType: propertyType !== "all" ? propertyType : undefined,
@@ -292,6 +300,16 @@ export default function AdminPropiedades() {
                   <TableCell><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
                 </TableRow>
               ))
+            ) : isError ? (
+              <TableRow>
+                <TableCell colSpan={7} className="p-4">
+                  <AdminQueryError
+                    error={error}
+                    onRetry={() => void refetch()}
+                    isRetrying={isFetching}
+                  />
+                </TableCell>
+              </TableRow>
             ) : data?.properties.length ? (
               data.properties.map((prop) => (
                 <TableRow key={prop.id}>
@@ -350,13 +368,13 @@ export default function AdminPropiedades() {
                   </TableCell>
                 </TableRow>
               ))
-            ) : (
+            ) : data && data.properties.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground" data-testid="status-properties-empty">
                   No hay propiedades registradas.
                 </TableCell>
               </TableRow>
-            )}
+            ) : null}
           </TableBody>
         </Table>
       </div>

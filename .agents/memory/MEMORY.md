@@ -5,3 +5,4 @@
 - [Print-to-PDF isolation](print-to-pdf-isolation.md) — scope `@media print` body-hiding rules to a body class toggled while the print view is mounted, or every other page prints blank.
 - [CORS deny gotcha](cors-deny-gotcha.md) — restrict `cors` via an allow-list array, never `callback(null,false)` (emits ACAO:*); apply cors once; dev proxy injects ACAO:* regardless.
 - [CSP external endpoints](csp-external-endpoints.md) — prod CSP must allow storage.googleapis.com (uploads), Unsplash, Google Maps; CSP only applies when published, so test in prod.
+- [Admin session persistence](admin-session-persistence.md) — Autoscale requires shared persistent sessions; do not revert to express-session MemoryStore.

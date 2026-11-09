@@ -4,10 +4,18 @@ import helmet from "helmet";
 import pinoHttp from "pino-http";
 import session from "express-session";
 import cookieParser from "cookie-parser";
+import connectPgSimple from "connect-pg-simple";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { pool } from "@workspace/db";
 
 const app: Express = express();
+const PgSessionStore = connectPgSimple(session);
+const sessionStore = new PgSessionStore({
+  pool,
+  tableName: "admin_sessions",
+  createTableIfMissing: false,
+});
 
 app.set("trust proxy", 1);
 
@@ -63,6 +71,7 @@ app.use(cookieParser());
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "alto-propiedades-secret",
+    store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {

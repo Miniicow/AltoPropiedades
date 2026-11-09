@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { db, adminUsersTable } from "@workspace/db";
@@ -19,26 +18,30 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 async function seedAdminUser() {
-  const passwordHash = hashPassword(ADMIN_PASSWORD);
+  const [existingAdmin] = await db
+    .select({ id: adminUsersTable.id })
+    .from(adminUsersTable)
+    .limit(1);
 
-  const allAdmins = await db.select().from(adminUsersTable);
-
-  if (allAdmins.length === 0) {
-    await db.insert(adminUsersTable).values({
-      username: ADMIN_USERNAME,
-      passwordHash,
-    });
-    logger.info("Admin user created");
-  } else {
-    const first = allAdmins[0];
-    if (first.username !== ADMIN_USERNAME || first.passwordHash !== passwordHash) {
-      await db
-        .update(adminUsersTable)
-        .set({ username: ADMIN_USERNAME, passwordHash })
-        .where(eq(adminUsersTable.id, first.id));
-      logger.info("Admin user updated");
-    }
+  if (existingAdmin) {
+    logger.info("Admin user already exists; initial seed skipped");
+    return;
   }
+
+  const [createdAdmin] = await db
+    .insert(adminUsersTable)
+    .values({
+      username: ADMIN_USERNAME,
+      passwordHash: hashPassword(ADMIN_PASSWORD),
+    })
+    .onConflictDoNothing({ target: adminUsersTable.username })
+    .returning({ id: adminUsersTable.id });
+
+  logger.info(
+    createdAdmin
+      ? "Admin user created"
+      : "Admin user already exists; initial seed skipped",
+  );
 }
 
 seedAdminUser().catch((err) => {

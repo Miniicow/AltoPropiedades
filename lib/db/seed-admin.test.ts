@@ -6,6 +6,7 @@ import {
   hashPassword,
   seedInitialAdminUser,
   type AdminSeedStore,
+  verifyPassword,
 } from "./seed-admin.ts";
 
 interface AdminRecord {
@@ -43,12 +44,12 @@ test("creates the initial admin when the admin table is empty", async () => {
   const result = await seedInitialAdminUser(store);
 
   assert.equal(result, "created");
-  assert.deepEqual(store.admins, [
-    {
-      username: ADMIN_USERNAME,
-      passwordHash: hashPassword(ADMIN_PASSWORD),
-    },
-  ]);
+  assert.equal(store.admins.length, 1);
+  assert.equal(store.admins[0].username, ADMIN_USERNAME);
+  assert.deepEqual(
+    await verifyPassword(ADMIN_PASSWORD, store.admins[0].passwordHash),
+    { valid: true, needsRehash: false },
+  );
 });
 
 test("keeps existing admin credentials exactly unchanged", async () => {
@@ -90,10 +91,10 @@ test("concurrent starts with the same initial username create only one admin", a
   ]);
 
   assert.deepEqual(results.sort(), ["created", "skipped"]);
-  assert.deepEqual(store.admins, [
-    {
-      username: ADMIN_USERNAME,
-      passwordHash: hashPassword(ADMIN_PASSWORD),
-    },
-  ]);
+  assert.equal(store.admins.length, 1);
+  assert.equal(store.admins[0].username, ADMIN_USERNAME);
+  assert.deepEqual(
+    await verifyPassword(ADMIN_PASSWORD, store.admins[0].passwordHash),
+    { valid: true, needsRehash: false },
+  );
 });

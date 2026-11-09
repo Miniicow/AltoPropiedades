@@ -1,9 +1,9 @@
 import { Router, type IRouter } from "express";
 import { and, eq, count, desc } from "drizzle-orm";
-import crypto from "crypto";
 import multer from "multer";
 import ExcelJS from "exceljs";
 import { db, propertiesTable, leadsTable, adminUsersTable } from "@workspace/db";
+import { hashPassword, verifyPassword } from "@workspace/db/seed-admin";
 import { resolveMapCoordinates } from "../lib/maps";
 import {
   AdminLoginBody,
@@ -34,10 +34,6 @@ declare module "express-session" {
 }
 
 const router: IRouter = Router();
-
-function hashPassword(password: string): string {
-  return crypto.createHash("sha256").update(password).digest("hex");
-}
 
 function formatProperty(p: typeof propertiesTable.$inferSelect) {
   return {
@@ -88,16 +84,40 @@ router.post("/admin/login", async (req, res): Promise<void> => {
   }
 
   const { username, password } = parsed.data;
-  const passwordHash = hashPassword(password);
 
   const [admin] = await db
     .select()
     .from(adminUsersTable)
     .where(eq(adminUsersTable.username, username));
 
-  if (!admin || admin.passwordHash !== passwordHash) {
+  if (!admin) {
     res.status(401).json({ error: "Credenciales incorrectas" });
     return;
+  }
+
+  const verification = await verifyPassword(password, admin.passwordHash);
+  if (!verification.valid) {
+    res.status(401).json({ error: "Credenciales incorrectas" });
+    return;
+  }
+
+  if (verification.needsRehash) {
+    const upgradedHash = await hashPassword(password);
+    const [updatedAdmin] = await db
+      .update(adminUsersTable)
+      .set({ passwordHash: upgradedHash })
+      .where(
+        and(
+          eq(adminUsersTable.id, admin.id),
+          eq(adminUsersTable.passwordHash, admin.passwordHash),
+        ),
+      )
+      .returning({ id: adminUsersTable.id });
+
+    if (!updatedAdmin) {
+      res.status(401).json({ error: "Credenciales incorrectas" });
+      return;
+    }
   }
 
   req.session.adminId = admin.id;

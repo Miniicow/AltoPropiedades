@@ -9,6 +9,7 @@
     "./seed-admin": "./seed-admin.ts"
   },
   "scripts": {
+    "test": "node --experimental-strip-types --test seed-admin.test.ts",
     "push": "drizzle-kit push --config ./drizzle.config.ts",
     "push-force": "drizzle-kit push --force --config ./drizzle.config.ts"
   },

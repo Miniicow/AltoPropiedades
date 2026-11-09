@@ -1,7 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { db, adminUsersTable } from "@workspace/db";
-import { ADMIN_USERNAME, ADMIN_PASSWORD, hashPassword } from "@workspace/db/seed-admin";
+import { seedInitialAdminUser } from "@workspace/db/seed-admin";
 
 const rawPort = process.env["PORT"];
 
@@ -18,27 +18,28 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 async function seedAdminUser() {
-  const [existingAdmin] = await db
-    .select({ id: adminUsersTable.id })
-    .from(adminUsersTable)
-    .limit(1);
+  const result = await seedInitialAdminUser({
+    hasAnyAdmin: async () => {
+      const [existingAdmin] = await db
+        .select({ id: adminUsersTable.id })
+        .from(adminUsersTable)
+        .limit(1);
 
-  if (existingAdmin) {
-    logger.info("Admin user already exists; initial seed skipped");
-    return;
-  }
+      return Boolean(existingAdmin);
+    },
+    insertIfUsernameAvailable: async (username, passwordHash) => {
+      const [createdAdmin] = await db
+        .insert(adminUsersTable)
+        .values({ username, passwordHash })
+        .onConflictDoNothing({ target: adminUsersTable.username })
+        .returning({ id: adminUsersTable.id });
 
-  const [createdAdmin] = await db
-    .insert(adminUsersTable)
-    .values({
-      username: ADMIN_USERNAME,
-      passwordHash: hashPassword(ADMIN_PASSWORD),
-    })
-    .onConflictDoNothing({ target: adminUsersTable.username })
-    .returning({ id: adminUsersTable.id });
+      return Boolean(createdAdmin);
+    },
+  });
 
   logger.info(
-    createdAdmin
+    result === "created"
       ? "Admin user created"
       : "Admin user already exists; initial seed skipped",
   );

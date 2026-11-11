@@ -1463,6 +1463,81 @@ export function useAdminListLeads<
 }
 
 /**
+ * @summary Export all contact leads as a spreadsheet
+ */
+export const getAdminExportLeadsUrl = () => {
+  return `/api/admin/leads/export`;
+};
+
+export const adminExportLeads = async (
+  options?: RequestInit,
+): Promise<Blob> => {
+  return customFetch<Blob>(getAdminExportLeadsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminExportLeadsQueryKey = () => {
+  return [`/api/admin/leads/export`] as const;
+};
+
+export const getAdminExportLeadsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminExportLeads>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminExportLeads>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminExportLeadsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminExportLeads>>
+  > = ({ signal }) => adminExportLeads({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminExportLeads>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type AdminExportLeadsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminExportLeads>>
+>;
+export type AdminExportLeadsQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Export all contact leads as a spreadsheet
+ */
+
+export function useAdminExportLeads<
+  TData = Awaited<ReturnType<typeof adminExportLeads>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminExportLeads>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminExportLeadsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Delete a lead
  */
 export const getAdminDeleteLeadUrl = (id: number) => {

@@ -453,6 +453,65 @@ router.get("/admin/leads", async (req, res): Promise<void> => {
   );
 });
 
+router.get("/admin/leads/export", async (req, res): Promise<void> => {
+  if (!requireAdmin(req, res)) return;
+
+  try {
+    const leads = await db
+      .select({
+        id: leadsTable.id,
+        name: leadsTable.name,
+        email: leadsTable.email,
+        phone: leadsTable.phone,
+        message: leadsTable.message,
+        propertyId: leadsTable.propertyId,
+        propertyTitle: propertiesTable.title,
+        createdAt: leadsTable.createdAt,
+      })
+      .from(leadsTable)
+      .leftJoin(propertiesTable, eq(leadsTable.propertyId, propertiesTable.id))
+      .orderBy(desc(leadsTable.createdAt));
+
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Contactos");
+    worksheet.columns = [
+      { header: "Fecha", key: "createdAt", width: 22 },
+      { header: "Nombre", key: "name", width: 28 },
+      { header: "Correo electrónico", key: "email", width: 34 },
+      { header: "Teléfono", key: "phone", width: 20 },
+      { header: "Propiedad de interés", key: "propertyTitle", width: 36 },
+      { header: "ID de propiedad", key: "propertyId", width: 18 },
+      { header: "Mensaje", key: "message", width: 60 },
+    ];
+    worksheet.addRows(
+      leads.map((lead) => ({
+        ...lead,
+        propertyTitle: lead.propertyTitle || "Propiedad eliminada",
+      })),
+    );
+    worksheet.getRow(1).font = { bold: true };
+    worksheet.autoFilter = {
+      from: "A1",
+      to: `G${Math.max(1, leads.length + 1)}`,
+    };
+    worksheet.views = [{ state: "frozen", ySplit: 1 }];
+
+    const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="contactos_alto_propiedades.xlsx"',
+    );
+    res.send(buffer);
+  } catch (error) {
+    req.log.error({ err: error }, "Failed to export contact leads");
+    res.status(500).json({ error: "No se pudo generar el archivo de contactos." });
+  }
+});
+
 router.delete("/admin/leads/:id", async (req, res): Promise<void> => {
   if (!requireAdmin(req, res)) return;
 

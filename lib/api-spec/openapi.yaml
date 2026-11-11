@@ -462,6 +462,32 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /admin/leads/export:
+    get:
+      operationId: adminExportLeads
+      tags: [admin]
+      summary: Export all contact leads as a spreadsheet
+      responses:
+        "200":
+          description: Excel spreadsheet containing all contact leads
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Spreadsheet generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /admin/leads/{id}:
     delete:
       operationId: adminDeleteLead

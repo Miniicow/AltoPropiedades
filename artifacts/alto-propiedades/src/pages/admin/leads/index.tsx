@@ -1,4 +1,5 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { adminExportLeads } from "@workspace/api-client-react";
 import {
   useAdminListLeads,
   useAdminListProperties,
@@ -14,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Trash2, Mail, Phone, ExternalLink, Search, X } from "lucide-react";
+import { Download, Trash2, Mail, Phone, ExternalLink, Search, X } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
@@ -26,6 +27,7 @@ import { AdminQueryError } from "@/components/admin/AdminQueryError";
 
 export default function AdminLeads() {
   const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
   const [search, setSearch] = useState("");
   const [propertyId, setPropertyId] = useState("all");
   const { data: propertiesData } = useAdminListProperties({ page: 1, limit: 1000 });
@@ -45,6 +47,36 @@ export default function AdminLeads() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
+  const exportLeads = async () => {
+    setIsExporting(true);
+    try {
+      const file = await adminExportLeads();
+      const downloadUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "contactos_alto_propiedades.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    } catch (error) {
+      const isUnauthorized =
+        typeof error === "object" &&
+        error !== null &&
+        "status" in error &&
+        error.status === 401;
+      toast({
+        title: "No se pudieron descargar los contactos",
+        description: isUnauthorized
+          ? "Tu sesión expiró. Inicia sesión de nuevo e inténtalo otra vez."
+          : "Ocurrió un problema al generar el archivo. Inténtalo de nuevo.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const deleteMutation = useAdminDeleteLead({
     mutation: {
       onSuccess: () => {
@@ -61,8 +93,20 @@ export default function AdminLeads() {
   return (
     <AdminLayout>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-primary">Leads de Contacto</h1>
-        <p className="text-muted-foreground mt-1">Gestiona las solicitudes de información de los clientes.</p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-primary">Leads de Contacto</h1>
+            <p className="text-muted-foreground mt-1">Gestiona las solicitudes de información de los clientes.</p>
+          </div>
+          <Button
+            onClick={() => void exportLeads()}
+            disabled={isExporting}
+            data-testid="button-export-leads"
+          >
+            <Download className="mr-2 h-4 w-4" />
+            {isExporting ? "Preparando archivo..." : "Descargar contactos"}
+          </Button>
+        </div>
       </div>
 
       {isError && (

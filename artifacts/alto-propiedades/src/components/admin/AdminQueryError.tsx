@@ -1,10 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { getAdminMeQueryKey } from "@workspace/api-client-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { LogIn, RefreshCw } from "lucide-react";
-import { getAdminQueryErrorView } from "@/lib/admin-query-state";
+import { clearAdminQueryCache, getAdminQueryErrorView } from "@/lib/admin-query-state";
 
 interface AdminQueryErrorProps {
   error: unknown;
@@ -18,7 +17,7 @@ export function AdminQueryError({ error, onRetry, isRetrying = false }: AdminQue
   const errorView = getAdminQueryErrorView(error);
 
   const goToLogin = () => {
-    queryClient.removeQueries({ queryKey: getAdminMeQueryKey() });
+    clearAdminQueryCache(queryClient);
     setLocation("/admin");
   };
 

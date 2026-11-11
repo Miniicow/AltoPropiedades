@@ -1,12 +1,13 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { useAdminMe, useAdminLogout, useAdminListLeads, getAdminMeQueryKey, getAdminListLeadsQueryKey } from "@workspace/api-client-react";
+import { useAdminMe, useAdminLogout, useAdminListLeads, getAdminListLeadsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Building2, Home, Users, LogOut, LayoutDashboard } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminQueryError } from "@/components/admin/AdminQueryError";
+import { clearAdminQueryCache } from "@/lib/admin-query-state";
 
 const LAST_SEEN_LEAD_KEY = "alto_admin_last_seen_lead_id";
 
@@ -60,7 +61,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const logout = useAdminLogout({
     mutation: {
       onSuccess: () => {
-        queryClient.removeQueries({ queryKey: getAdminMeQueryKey() });
+        clearAdminQueryCache(queryClient);
         toast({ title: "Sesión cerrada correctamente" });
         window.location.href = import.meta.env.BASE_URL.replace(/\/$/, "") + "/admin";
       },

@@ -1,6 +1,41 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { getAdminMeQueryKey, type AdminLoginResponse } from "@workspace/api-client-react";
 
+export function isAdminQueryKey(queryKey: readonly unknown[]): boolean {
+  return typeof queryKey[0] === "string" && queryKey[0].startsWith("/api/admin/");
+}
+
+export function clearAdminQueryCache(queryClient: QueryClient): void {
+  queryClient.removeQueries({ predicate: (query) => isAdminQueryKey(query.queryKey) });
+}
+
+export function clearAdminQueryCacheOnUnauthorized(
+  queryClient: QueryClient,
+  error: unknown,
+  queryKey: readonly unknown[],
+): boolean {
+  if (!isUnauthorizedError(error) || !isAdminQueryKey(queryKey)) return false;
+  clearAdminQueryCache(queryClient);
+  return true;
+}
+
+export function clearAdminQueryCacheOnUnauthorizedMutation(
+  queryClient: QueryClient,
+  error: unknown,
+  mutationKey: readonly unknown[] | undefined,
+): boolean {
+  const mutationName = mutationKey?.[0];
+  if (
+    !isUnauthorizedError(error) ||
+    typeof mutationName !== "string" ||
+    !mutationName.startsWith("admin")
+  ) {
+    return false;
+  }
+  clearAdminQueryCache(queryClient);
+  return true;
+}
+
 export function isUnauthorizedError(error: unknown): boolean {
   return (
     typeof error === "object" &&
@@ -46,8 +81,9 @@ export function getAdminPropertyListState({
 }
 
 export function cacheAdminSession(
-  queryClient: Pick<QueryClient, "setQueryData">,
+  queryClient: QueryClient,
   session: AdminLoginResponse,
 ): void {
+  clearAdminQueryCache(queryClient);
   queryClient.setQueryData(getAdminMeQueryKey(), session);
 }

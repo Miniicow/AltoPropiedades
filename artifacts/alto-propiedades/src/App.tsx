@@ -1,5 +1,5 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
@@ -13,8 +13,26 @@ import AdminPropiedades from "@/pages/admin/propiedades";
 import AdminPropiedadesForm from "@/pages/admin/propiedades/form";
 import AdminPropiedadFicha from "@/pages/admin/propiedades/ficha";
 import AdminLeads from "@/pages/admin/leads";
+import {
+  clearAdminQueryCacheOnUnauthorized,
+  clearAdminQueryCacheOnUnauthorizedMutation,
+} from "@/lib/admin-query-state";
 
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      clearAdminQueryCacheOnUnauthorized(queryClient, error, query.queryKey);
+    },
+  }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) => {
+      clearAdminQueryCacheOnUnauthorizedMutation(
+        queryClient,
+        error,
+        mutation.options.mutationKey,
+      );
+    },
+  }),
   defaultOptions: {
     queries: {
       retry: false,

@@ -9,10 +9,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/format";
 import { Link } from "wouter";
+import { AdminQueryError } from "@/components/admin/AdminQueryError";
 
 export default function AdminLeads() {
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useAdminListLeads({ page, limit: 15 });
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useAdminListLeads({ page, limit: 15 });
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -34,6 +42,16 @@ export default function AdminLeads() {
         <h1 className="text-3xl font-bold tracking-tight text-primary">Leads de Contacto</h1>
         <p className="text-muted-foreground mt-1">Gestiona las solicitudes de información de los clientes.</p>
       </div>
+
+      {isError && (
+        <div className="mb-6">
+          <AdminQueryError
+            error={error}
+            onRetry={() => void refetch()}
+            isRetrying={isFetching}
+          />
+        </div>
+      )}
 
       <div className="rounded-md border bg-card">
         <Table>
@@ -57,6 +75,12 @@ export default function AdminLeads() {
                   <TableCell><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                 </TableRow>
               ))
+            ) : isError && !data ? (
+              <TableRow>
+                <TableCell colSpan={5} className="h-24 text-center text-destructive">
+                  No se pudieron mostrar los contactos de esta página.
+                </TableCell>
+              </TableRow>
             ) : data?.leads.length ? (
               data.leads.map((lead) => (
                 <TableRow key={lead.id}>
@@ -103,13 +127,13 @@ export default function AdminLeads() {
                   </TableCell>
                 </TableRow>
               ))
-            ) : (
+            ) : !isError && data ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
                   No hay leads registrados.
                 </TableCell>
               </TableRow>
-            )}
+            ) : null}
           </TableBody>
         </Table>
       </div>

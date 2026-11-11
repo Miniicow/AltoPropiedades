@@ -19,7 +19,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const [lastSeenLeadId, setLastSeenLeadId] = useState<number>(0);
   const seenKey = user ? `${LAST_SEEN_LEAD_KEY}:${user.username}` : null;
 
-  const { data: leadsData } = useAdminListLeads(
+  const {
+    data: leadsData,
+    isError: leadsIsError,
+    error: leadsError,
+    refetch: refetchLeads,
+    isFetching: isFetchingLeads,
+  } = useAdminListLeads(
     { page: 1, limit: 100 },
     {
       query: {
@@ -84,9 +90,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   const navigation = [
-    { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, badge: 0 },
-    { name: "Propiedades", href: "/admin/propiedades", icon: Home, badge: 0 },
-    { name: "Leads", href: "/admin/leads", icon: Users, badge: newLeadsCount },
+    { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard, badge: 0, badgeError: false },
+    { name: "Propiedades", href: "/admin/propiedades", icon: Home, badge: 0, badgeError: false },
+    {
+      name: "Leads",
+      href: "/admin/leads",
+      icon: Users,
+      badge: newLeadsCount,
+      badgeError: leadsIsError,
+    },
   ];
 
   return (
@@ -111,9 +123,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                 >
                   <item.icon className="h-4 w-4" />
                   {item.name}
-                  {item.badge > 0 && (
-                    <span className="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">
-                      {item.badge > 99 ? "99+" : item.badge}
+                  {(item.badgeError || item.badge > 0) && (
+                    <span
+                      className={`ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1.5 text-xs font-bold text-white ${
+                        item.badgeError ? "bg-destructive" : "bg-red-600"
+                      }`}
+                      aria-label={item.badgeError ? "Error al actualizar contactos" : `${item.badge} contactos nuevos`}
+                      title={item.badgeError ? "No se pudo actualizar la bandeja de contactos" : undefined}
+                    >
+                      {item.badgeError ? "!" : item.badge > 99 ? "99+" : item.badge}
                     </span>
                   )}
                 </Link>
@@ -172,9 +190,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                }`}
              >
                {item.name}
-               {item.badge > 0 && (
-                 <span className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
-                   {item.badge > 99 ? "99+" : item.badge}
+                {(item.badgeError || item.badge > 0) && (
+                  <span
+                    className={`flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${
+                      item.badgeError ? "bg-destructive" : "bg-red-600"
+                    }`}
+                    aria-label={item.badgeError ? "Error al actualizar contactos" : `${item.badge} contactos nuevos`}
+                    title={item.badgeError ? "No se pudo actualizar la bandeja de contactos" : undefined}
+                  >
+                    {item.badgeError ? "!" : item.badge > 99 ? "99+" : item.badge}
                  </span>
                )}
              </Link>
@@ -182,6 +206,15 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="flex-1 p-4 md:p-8 overflow-auto">
+          {leadsIsError && (
+            <div className="mb-6">
+              <AdminQueryError
+                error={leadsError}
+                onRetry={() => void refetchLeads()}
+                isRetrying={isFetchingLeads}
+              />
+            </div>
+          )}
           {children}
         </div>
       </main>

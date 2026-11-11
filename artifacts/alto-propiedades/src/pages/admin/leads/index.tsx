@@ -1,7 +1,20 @@
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { useAdminListLeads, useAdminDeleteLead, getAdminListLeadsQueryKey } from "@workspace/api-client-react";
+import {
+  useAdminListLeads,
+  useAdminListProperties,
+  useAdminDeleteLead,
+  getAdminListLeadsQueryKey,
+} from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { Trash2, Mail, Phone, ExternalLink } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Trash2, Mail, Phone, ExternalLink, Search, X } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
@@ -13,6 +26,9 @@ import { AdminQueryError } from "@/components/admin/AdminQueryError";
 
 export default function AdminLeads() {
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [propertyId, setPropertyId] = useState("all");
+  const { data: propertiesData } = useAdminListProperties({ page: 1, limit: 1000 });
   const {
     data,
     isLoading,
@@ -20,7 +36,12 @@ export default function AdminLeads() {
     error,
     refetch,
     isFetching,
-  } = useAdminListLeads({ page, limit: 15 });
+  } = useAdminListLeads({
+    page,
+    limit: 15,
+    search: search.trim() || undefined,
+    propertyId: propertyId === "all" ? undefined : Number(propertyId),
+  });
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -35,6 +56,7 @@ export default function AdminLeads() {
       }
     }
   });
+  const hasFilters = search.trim().length > 0 || propertyId !== "all";
 
   return (
     <AdminLayout>
@@ -52,6 +74,57 @@ export default function AdminLeads() {
           />
         </div>
       )}
+
+      <div className="mb-4 flex flex-col gap-3 rounded-md border bg-card p-4 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+            placeholder="Buscar por nombre, correo o teléfono"
+            aria-label="Buscar contactos por nombre, correo o teléfono"
+            className="pl-9"
+          />
+        </div>
+        <Select
+          value={propertyId}
+          onValueChange={(value) => {
+            if (!value) return;
+            setPropertyId(value);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="sm:w-[280px]" aria-label="Filtrar por propiedad">
+            <SelectValue placeholder="Todas las propiedades" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas las propiedades</SelectItem>
+            {propertiesData?.properties.map((property) => (
+              <SelectItem key={property.id} value={String(property.id)}>
+                {property.title} · {property.propertyCode}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {hasFilters && (
+          <Button
+            type="button"
+            variant="outline"
+            className="gap-2"
+            onClick={() => {
+              setSearch("");
+              setPropertyId("all");
+              setPage(1);
+            }}
+          >
+            <X className="h-4 w-4" />
+            Limpiar filtros
+          </Button>
+        )}
+      </div>
 
       <div className="rounded-md border bg-card">
         <Table>
@@ -130,7 +203,9 @@ export default function AdminLeads() {
             ) : !isError && data ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                  No hay leads registrados.
+                  {hasFilters
+                    ? "No hay contactos que coincidan con los filtros."
+                    : "No hay leads registrados."}
                 </TableCell>
               </TableRow>
             ) : null}
@@ -138,16 +213,18 @@ export default function AdminLeads() {
         </Table>
       </div>
 
-      {data && data.totalPages > 1 && (
+      {data && (
         <div className="flex justify-between items-center mt-6">
           <div className="text-sm text-muted-foreground">
-            Mostrando página {page} de {data.totalPages}
+            {data.total > 0
+              ? `Mostrando ${data.leads.length} de ${data.total} contactos · página ${data.page} de ${data.totalPages}`
+              : "0 contactos"}
           </div>
-          <div className="flex gap-2">
+          {data.totalPages > 1 && <div className="flex gap-2">
             <Button
               variant="outline"
               size="sm"
-              disabled={page === 1}
+              disabled={data.page === 1 || isFetching}
               onClick={() => setPage(p => p - 1)}
             >
               Anterior
@@ -155,12 +232,12 @@ export default function AdminLeads() {
             <Button
               variant="outline"
               size="sm"
-              disabled={page === data.totalPages}
+              disabled={data.page === data.totalPages || isFetching}
               onClick={() => setPage(p => p + 1)}
             >
               Siguiente
             </Button>
-          </div>
+          </div>}
         </div>
       )}
     </AdminLayout>

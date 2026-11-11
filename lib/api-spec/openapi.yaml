@@ -429,6 +429,15 @@ paths:
       tags: [admin]
       summary: List all contact leads
       parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: propertyId
+          in: query
+          schema:
+            type: integer
+            minimum: 1
         - name: page
           in: query
           schema:

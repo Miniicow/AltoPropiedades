@@ -706,10 +706,13 @@ export const AdminDeletePropertyParams = zod.object({
 /**
  * @summary List all contact leads
  */
+
 export const adminListLeadsQueryPageDefault = 1;
 export const adminListLeadsQueryLimitDefault = 20;
 
 export const AdminListLeadsQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  propertyId: zod.coerce.number().min(1).optional(),
   page: zod.coerce.number().default(adminListLeadsQueryPageDefault),
   limit: zod.coerce.number().default(adminListLeadsQueryLimitDefault),
 });

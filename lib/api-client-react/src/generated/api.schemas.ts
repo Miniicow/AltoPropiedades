@@ -468,6 +468,11 @@ export const AdminListPropertiesPropertyType = {
 } as const;
 
 export type AdminListLeadsParams = {
+  search?: string;
+  /**
+   * @minimum 1
+   */
+  propertyId?: number;
   page?: number;
   limit?: number;
 };

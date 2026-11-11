@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, eq, count, desc } from "drizzle-orm";
+import { and, eq, count, desc, ilike, or } from "drizzle-orm";
 import multer from "multer";
 import ExcelJS from "exceljs";
 import { db, propertiesTable, leadsTable, adminUsersTable } from "@workspace/db";
@@ -398,9 +398,26 @@ router.get("/admin/leads", async (req, res): Promise<void> => {
     return;
   }
 
-  const { page = 1, limit = 20 } = parsed.data;
+  const { page = 1, limit = 20, search, propertyId } = parsed.data;
+  const conditions = [];
+  if (propertyId) conditions.push(eq(leadsTable.propertyId, propertyId));
+  const normalizedSearch = search?.trim();
+  if (normalizedSearch) {
+    const pattern = `%${normalizedSearch}%`;
+    conditions.push(
+      or(
+        ilike(leadsTable.name, pattern),
+        ilike(leadsTable.email, pattern),
+        ilike(leadsTable.phone, pattern),
+      )!,
+    );
+  }
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
 
-  const [totalResult] = await db.select({ count: count() }).from(leadsTable);
+  const [totalResult] = await db
+    .select({ count: count() })
+    .from(leadsTable)
+    .where(where);
   const total = totalResult?.count ?? 0;
   const offset = (page - 1) * limit;
 
@@ -417,6 +434,7 @@ router.get("/admin/leads", async (req, res): Promise<void> => {
     })
     .from(leadsTable)
     .leftJoin(propertiesTable, eq(leadsTable.propertyId, propertiesTable.id))
+    .where(where)
     .orderBy(desc(leadsTable.createdAt))
     .limit(limit)
     .offset(offset);

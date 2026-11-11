@@ -376,8 +376,30 @@ export default function AdminPropiedades() {
               ))
             ) : listState === "empty" ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground" data-testid="status-properties-empty">
-                  No hay propiedades registradas.
+                <TableCell colSpan={7} className="py-8 text-center" data-testid="status-properties-empty">
+                  {state !== "all" || propertyType !== "all" ? (
+                    <div className="space-y-3">
+                      <p className="text-muted-foreground">
+                        No se encontraron propiedades con los filtros seleccionados.
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        data-testid="button-clear-property-filters"
+                        onClick={() => {
+                          setState("all");
+                          setPropertyType("all");
+                          setPage(1);
+                        }}
+                      >
+                        Limpiar filtros
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      Aún no hay propiedades registradas.
+                    </p>
+                  )}
                 </TableCell>
               </TableRow>
             ) : null}

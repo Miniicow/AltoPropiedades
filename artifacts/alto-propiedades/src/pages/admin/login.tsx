@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Building2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { getAdminMeQueryKey } from "@workspace/api-client-react";
+import { cacheAdminSession } from "@/lib/admin-query-state";
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
@@ -30,7 +30,7 @@ export default function AdminLogin() {
   const loginMutation = useAdminLogin({
     mutation: {
       onSuccess: (session) => {
-        queryClient.setQueryData(getAdminMeQueryKey(), session);
+        cacheAdminSession(queryClient, session);
         toast({ title: "Acceso correcto" });
         setLocation("/admin/dashboard");
       },

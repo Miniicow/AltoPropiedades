@@ -4,15 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { LogIn, RefreshCw } from "lucide-react";
-
-function isUnauthorizedError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "status" in error &&
-    (error as { status?: unknown }).status === 401
-  );
-}
+import { getAdminQueryErrorView } from "@/lib/admin-query-state";
 
 interface AdminQueryErrorProps {
   error: unknown;
@@ -23,7 +15,7 @@ interface AdminQueryErrorProps {
 export function AdminQueryError({ error, onRetry, isRetrying = false }: AdminQueryErrorProps) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
-  const sessionExpired = isUnauthorizedError(error);
+  const errorView = getAdminQueryErrorView(error);
 
   const goToLogin = () => {
     queryClient.removeQueries({ queryKey: getAdminMeQueryKey() });
@@ -33,18 +25,14 @@ export function AdminQueryError({ error, onRetry, isRetrying = false }: AdminQue
   return (
     <Alert variant="destructive" data-testid="status-admin-load-error">
       <AlertTitle>
-        {sessionExpired ? "Tu sesión expiró" : "No se pudo cargar la información"}
+        {errorView.title}
       </AlertTitle>
       <AlertDescription className="mt-2 flex flex-col items-start gap-3">
-        <span>
-          {sessionExpired
-            ? "Inicia sesión de nuevo para continuar en el panel administrativo."
-            : "Ocurrió un problema al consultar el servidor. Inténtalo de nuevo."}
-        </span>
-        {sessionExpired ? (
+        <span>{errorView.description}</span>
+        {errorView.kind === "session-expired" ? (
           <Button onClick={goToLogin} data-testid="button-admin-login-again">
             <LogIn />
-            Iniciar sesión
+            {errorView.actionLabel}
           </Button>
         ) : (
           <Button
@@ -54,7 +42,7 @@ export function AdminQueryError({ error, onRetry, isRetrying = false }: AdminQue
             data-testid="button-admin-retry"
           >
             <RefreshCw className={isRetrying ? "animate-spin" : undefined} />
-            {isRetrying ? "Reintentando..." : "Reintentar"}
+            {isRetrying ? "Reintentando..." : errorView.actionLabel}
           </Button>
         )}
       </AlertDescription>

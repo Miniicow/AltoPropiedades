@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { AdminQueryError } from "@/components/admin/AdminQueryError";
+import { getAdminPropertyListState } from "@/lib/admin-query-state";
 
 interface BatchResult {
   row: number;
@@ -138,6 +139,11 @@ export default function AdminPropiedades() {
     state: state !== "all" ? state : undefined,
   });
   const { data: states } = useAdminGetAvailableStates();
+  const listState = getAdminPropertyListState({
+    isLoading,
+    isError,
+    properties: data?.properties,
+  });
   const listQuery = new URLSearchParams({ page: String(page) });
   if (propertyType !== "all") listQuery.set("propertyType", propertyType);
   if (state !== "all") listQuery.set("state", state);
@@ -288,7 +294,7 @@ export default function AdminPropiedades() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading ? (
+            {listState === "loading" ? (
               Array(5).fill(0).map((_, i) => (
                 <TableRow key={i}>
                   <TableCell><Skeleton className="h-12 w-full" /></TableCell>
@@ -300,7 +306,7 @@ export default function AdminPropiedades() {
                   <TableCell><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
                 </TableRow>
               ))
-            ) : isError ? (
+            ) : listState === "error" ? (
               <TableRow>
                 <TableCell colSpan={7} className="p-4">
                   <AdminQueryError
@@ -310,7 +316,7 @@ export default function AdminPropiedades() {
                   />
                 </TableCell>
               </TableRow>
-            ) : data?.properties.length ? (
+            ) : listState === "results" && data ? (
               data.properties.map((prop) => (
                 <TableRow key={prop.id}>
                   <TableCell>
@@ -368,7 +374,7 @@ export default function AdminPropiedades() {
                   </TableCell>
                 </TableRow>
               ))
-            ) : data && data.properties.length === 0 ? (
+            ) : listState === "empty" ? (
               <TableRow>
                 <TableCell colSpan={7} className="h-24 text-center text-muted-foreground" data-testid="status-properties-empty">
                   No hay propiedades registradas.

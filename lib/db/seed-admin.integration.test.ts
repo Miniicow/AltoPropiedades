@@ -7,9 +7,9 @@ import { adminUsersTable } from "./src/schema/admin.ts";
 import {
   ADMIN_PASSWORD,
   ADMIN_USERNAME,
-  hashPassword,
   seedInitialAdminUser,
   type AdminSeedStore,
+  verifyPassword,
 } from "./seed-admin.ts";
 
 const { Pool } = pg;
@@ -86,12 +86,12 @@ test(
         .from(adminUsersTable);
 
       assert.deepEqual(results.sort(), ["created", "skipped"]);
-      assert.deepEqual(admins, [
-        {
-          username: ADMIN_USERNAME,
-          passwordHash: hashPassword(ADMIN_PASSWORD),
-        },
-      ]);
+      assert.equal(admins.length, 1);
+      assert.equal(admins[0].username, ADMIN_USERNAME);
+      assert.deepEqual(
+        await verifyPassword(ADMIN_PASSWORD, admins[0].passwordHash),
+        { valid: true, needsRehash: false },
+      );
     } finally {
       await testPool?.end();
       if (schemaCreated) {

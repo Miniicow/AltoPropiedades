@@ -9,6 +9,7 @@ import {
   clearAdminQueryCacheOnUnauthorizedMutation,
   getAdminPropertyListState,
   getAdminQueryErrorView,
+  getValidAdminPropertyPage,
 } from "./admin-query-state";
 
 test("401 errors ask the administrator to sign in again", () => {
@@ -38,6 +39,12 @@ test("a successful empty property response is distinct from loading and errors",
     getAdminPropertyListState({ isLoading: false, isError: true, properties: undefined }),
     "error",
   );
+});
+
+test("property pagination clamps pages that are outside the current result range", () => {
+  assert.equal(getValidAdminPropertyPage(3, 2), 2);
+  assert.equal(getValidAdminPropertyPage(2, 0), 1);
+  assert.equal(getValidAdminPropertyPage(1, 3), 1);
 });
 
 test("successful login updates the cached admin session", () => {

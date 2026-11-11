@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/format";
 import { PROPERTY_TYPES, JUDICIAL_STATUSES, PROPERTY_STATUSES } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { AdminQueryError } from "@/components/admin/AdminQueryError";
-import { getAdminPropertyListState } from "@/lib/admin-query-state";
+import { getAdminPropertyListState, getValidAdminPropertyPage } from "@/lib/admin-query-state";
 
 interface BatchResult {
   row: number;
@@ -139,6 +139,12 @@ export default function AdminPropiedades() {
     state: state !== "all" ? state : undefined,
   });
   const { data: states } = useAdminGetAvailableStates();
+  useEffect(() => {
+    if (!data) return;
+    const validPage = getValidAdminPropertyPage(page, data.totalPages);
+    if (validPage !== page) setPage(validPage);
+  }, [data, page]);
+
   const listState = getAdminPropertyListState({
     isLoading,
     isError,
@@ -155,6 +161,9 @@ export default function AdminPropiedades() {
     mutation: {
       onSuccess: () => {
         toast({ title: "Propiedad eliminada" });
+        if (data?.properties.length === 1) {
+          setPage((currentPage) => currentPage > 1 ? currentPage - 1 : currentPage);
+        }
         queryClient.invalidateQueries({ queryKey: getAdminListPropertiesQueryKey() });
         setPropertyToDelete(null);
       },

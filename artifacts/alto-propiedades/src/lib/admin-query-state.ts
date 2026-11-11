@@ -80,6 +80,10 @@ export function getAdminPropertyListState({
   return properties.length === 0 ? "empty" : "results";
 }
 
+export function getValidAdminPropertyPage(page: number, totalPages: number): number {
+  return Math.min(Math.max(page, 1), Math.max(totalPages, 1));
+}
+
 export function cacheAdminSession(
   queryClient: QueryClient,
   session: AdminLoginResponse,

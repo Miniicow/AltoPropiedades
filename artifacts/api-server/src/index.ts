@@ -45,15 +45,22 @@ async function seedAdminUser() {
   );
 }
 
-seedAdminUser().catch((err) => {
-  logger.error({ err }, "Failed to seed admin user");
-});
-
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
+async function startServer() {
+  try {
+    await seedAdminUser();
+  } catch (err) {
+    logger.error({ err }, "Failed to seed admin user; server will not start");
     process.exit(1);
   }
 
-  logger.info({ port }, "Server listening");
-});
+  app.listen(port, (err) => {
+    if (err) {
+      logger.error({ err }, "Error listening on port");
+      process.exit(1);
+    }
+
+    logger.info({ port }, "Server listening");
+  });
+}
+
+void startServer();
